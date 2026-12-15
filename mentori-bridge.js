@@ -1,4 +1,4 @@
-/* Mentori · adaptador de UniECO. No sustituye UNE (Inducción).
+/* Mentoring · adaptador de UniECO. No sustituye UNE (Inducción).
  * Prueba V0.4.0: exámenes en vivo, sesión independiente y retorno al temario.
  * Sin datos personales, bancos de preguntas ni claves en GitHub. */
 (()=>{'use strict';
@@ -11,8 +11,8 @@ function nonce(){return Array.from(crypto.getRandomValues(new Uint8Array(32)),x=
 function poll(id){return new Promise((resolve,reject)=>{
  const cb='MENTORI_CB_'+id,u=new URL(API),el=document.createElement('script');u.searchParams.set('vista','mentori_unieco_result');u.searchParams.set('id',id);u.searchParams.set('callback',cb);u.searchParams.set('_',String(Date.now()));
  let done=false;const finish=(err,value)=>{if(done)return;done=true;clearTimeout(timer);el.remove();delete window[cb];err?reject(err):resolve(value);};
- const timer=setTimeout(()=>finish(Error('Mentori no respondió.')),12000);
- window[cb]=d=>finish(null,d);el.async=true;el.referrerPolicy='no-referrer';el.onerror=()=>finish(Error('No se pudo leer la respuesta de Mentori.'));el.onload=()=>{if(!done)finish(Error('La versión de Apps Script no tiene la conexión de UniECO.'));};el.src=u.href;document.head.append(el);
+ const timer=setTimeout(()=>finish(Error('Mentoring no respondió.')),12000);
+ window[cb]=d=>finish(null,d);el.async=true;el.referrerPolicy='no-referrer';el.onerror=()=>finish(Error('No se pudo leer la respuesta de Mentoring.'));el.onload=()=>{if(!done)finish(Error('La versión de Apps Script no tiene la conexión de UniECO.'));};el.src=u.href;document.head.append(el);
 });}
 async function rpc(action,data={}){
  if(!['login','list','open','submit','logout'].includes(action))throw Error('Operación no permitida.');
@@ -24,9 +24,9 @@ async function rpc(action,data={}){
  if(r?.pending){await new Promise(resolve=>setTimeout(resolve,wait));wait=Math.min(4000,wait*1.6);continue;}
  if(r?.ok!==true)throw Error(r?.error||'No se pudo completar la operación.');
  return r.data;
- }throw Error('Mentori tardó demasiado. Verifica el resultado antes de repetir.');
+ }throw Error('Mentoring tardó demasiado. Verifica el resultado antes de repetir.');
 }
-function assertList(d){if(!d?.person?.name||!d.person.payroll||!Array.isArray(d.items))throw Error('No se recibió un expediente válido de Mentori.');return d;}
+function assertList(d){if(!d?.person?.name||!d.person.payroll||!Array.isArray(d.items))throw Error('No se recibió un expediente válido de Mentoring.');return d;}
 async function login(nomina){clear();const d=assertList(await rpc('login',{payroll:nomina}));if(!hex.test(d.token||''))throw Error('No se recibió una sesión válida.');sessionStorage.setItem(KEY,JSON.stringify({token:d.token}));const {token,...list}=d;sessionStorage.setItem(FIRST,JSON.stringify({token,at:Date.now(),list}));return list;}
 function first(){try{const d=JSON.parse(sessionStorage.getItem(FIRST)||'null');sessionStorage.removeItem(FIRST);return d&&d.token===session()?.token&&Date.now()-d.at<90000?assertList(d.list):null;}catch(_){return null;}}
 async function list(){return assertList(await rpc('list'));}
@@ -35,7 +35,7 @@ async function request(action,d={}){
  const e=await rpc('open',{taskId:d.idTema});
  if(!e?.taskId||!e?.examId||!hex.test(e.submission||'')||!Array.isArray(e.questions)||!e.questions.length)throw Error('Evaluación no disponible.');
  opened.set(d.idTema,{examId:e.examId,submission:e.submission,questions:e.questions});
- return {id:e.taskId,titulo:e.title,evaluacion:true,yaRespondio:false,videoUrl:'',modalidad:'Mentori',preguntas:e.questions.map(q=>({id:q.id,enunciado:q.prompt,opciones:q.options.map((text,i)=>({clave:String(i+1),texto:text}))}))};
+ return {id:e.taskId,titulo:e.title,evaluacion:true,yaRespondio:false,videoUrl:'',modalidad:'Mentoring',preguntas:e.questions.map(q=>({id:q.id,enunciado:q.prompt,opciones:q.options.map((text,i)=>({clave:String(i+1),texto:text}))}))};
  }
  if(action==='evaluacion'){
  const e=opened.get(d.idTema);if(!e)throw Error('Abre nuevamente la evaluación.');

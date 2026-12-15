@@ -17,7 +17,7 @@ $('back').href=isMentori?returnTo:'./aula-eco.html?tema='+encodeURIComponent(tem
   if(!tema.evaluacion||!bank.length)throw Error('Este tema no tiene un examen disponible.');
   if(!isMentori&&tema.videoUrl&&!portal.progreso?.[temaId]?.completed)throw Error('Primero debes terminar el video.');
   document.querySelector('#exam h3').textContent=tema.titulo;
-  document.querySelector('#exam .muted').textContent=isMentori?'Evaluación de Mentori · Aprobación mínima 90%':tema.tipo==='SATISFACCION'?'Encuesta de satisfacción':'Evaluación de Inducción ECO';
+  document.querySelector('#exam .muted').textContent=isMentori?'Evaluación de Mentoring · Aprobación mínima 90%':tema.tipo==='SATISFACCION'?'Encuesta de satisfacción':'Evaluación de Inducción ECO';
   const items=bank.map(q=>({...q,opciones:q.opciones.slice().sort(()=>Math.random()-.5)}));
   const answers=Array(items.length).fill(null);
   let pos=0,finished=false,loading=false;
