@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#415969">
 <title>Inicio · Universidad ECO</title>
 <link rel="stylesheet" href="./estilos.css?v=021">
-<script src="./aula-config.js"></script><script src="./eco-bridge.js"></script>
+<script src="./aula-config.js"></script><script src="./eco-bridge.js"></script><script src="./mentori-bridge.js"></script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
@@ -99,12 +99,10 @@ header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:au
 <script>
 "use strict";
 const entry=document.getElementById('entry'),access=document.getElementById('access');
-document.getElementById('openInduction').addEventListener('click',()=>{
- entry.hidden=true;access.hidden=false;document.getElementById('nomina').focus();
-});
-document.getElementById('openMentori').addEventListener('click',()=>{
- location.assign("https://script.google.com/macros/s/AKfycbyzCiNPeBXP0QPPT3xtmtnwpFPTqmKFClYc0sSntyMR-2w84yhDIC5Ast8DgwEK_-HT0A/exec?menti=1");
-});
+let selectedProgram='induccion';
+function openProgram(program){selectedProgram=program;document.getElementById('accessTitle').textContent=program==='mentori'?'Ingresa a Mentori':'Ingresa a tu curso';entry.hidden=true;access.hidden=false;document.getElementById('nomina').focus();}
+document.getElementById('openInduction').addEventListener('click',()=>openProgram('induccion'));
+document.getElementById('openMentori').addEventListener('click',()=>openProgram('mentori'));
 document.getElementById('backToSelection').addEventListener('click',()=>{
  access.hidden=true;entry.hidden=false;document.getElementById('error').textContent='';
  document.getElementById('openInduction').focus();
@@ -115,8 +113,8 @@ document.getElementById('accessForm').addEventListener('submit',async e=>{
  if(!/^[A-Za-z0-9][A-Za-z0-9-]{0,24}$/.test(user)){box.textContent='Ingresa una nómina válida.';return;}
  const btn=e.target.querySelector('[type="submit"]');btn.disabled=true;box.textContent='Validando inscripción con Recursos Humanos…';
  try{
-  await UNE.login(user);
-  location.assign('./induccion.html');
+  if(selectedProgram==='mentori'){await MentoriUNE.login(user);location.assign('./mentori.html');}
+  else {await UNE.login(user);location.assign('./induccion.html');}
  }catch(err){box.textContent=err.message||'No se pudo validar la inscripción.';btn.disabled=false;}
 });
 </script>
