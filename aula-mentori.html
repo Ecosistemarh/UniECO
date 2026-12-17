@@ -142,7 +142,7 @@ html.unieco-lesson-mode .media-side>.voice-feedback{order:5;min-height:40px;disp
 #voiceOverlay[data-realtime="true"] .voice-wave{opacity:1}
 #rtClock{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 </style></head><body><main><header><div class="brand-heading"><img class="brand-logo" src="Instructor_Virtual_ECO_logo_transparente.webp" width="220" height="34" alt="Embotelladora de Colima · Coca-Cola · Cervecería de la Costa"><h1>Universidad ECO</h1></div><div class="header-tools"><div class="tag">Bienvenida a ECO</div><button id="settings" class="secondary" type="button" aria-label="Diagnóstico y configuración" title="Diagnóstico y configuración" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 2-.7 2.4-2 .9-2.3-1L2.3 9l1.7 1.8v2.4L2.3 15 5 19.7l2.3-1 2 .9.7 2.4h4l.7-2.4 2-.9 2.3 1 2.7-4.7-1.7-1.8v-2.4L21.7 9 19 4.3l-2.3 1-2-.9L14 2z"/></svg></button></div></header>
-<p><a href="./mentori.html" id="linkTemas" style="color:#415969;font-weight:700">← Temas de Mentori ECO</a></p><style>#settings,#tools{display:none!important}</style><section class="panel"><div class="workspace">
+<p><a href="./mentori.html?aula=1" id="linkTemas" style="color:#415969;font-weight:700">← Temas de Mentori ECO</a></p><style>#settings,#tools{display:none!important}</style><section class="panel"><div class="workspace">
 <div class="media-side"><div class="video lesson-frame" id="mediaFrame"><div id="lessonPlayer" hidden></div><div id="lessonLoading" class="lesson-loading" role="status" aria-live="polite"><span class="lesson-loading-spinner" aria-hidden="true"></span><span class="lesson-loading-message">Preparando video de Mentori ECO…</span></div><section id="lessonFinish" class="lesson-finish" aria-labelledby="finishTitle" hidden><div class="finish-content"><svg class="finish-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg><h2 id="finishTitle">¡Has finalizado la clase!</h2><p>¿Qué deseas hacer ahora?</p><div class="finish-options"><button id="lessonTalk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a7 7 0 0 1-7 7H8l-5 3 1-6a7 7 0 0 1 6-11h4a7 7 0 0 1 7 7Z"/><path d="M8 10h8m-8 4h5"/></svg>Dialogar con tu instructor<small>Resuelve tus dudas.</small></button><button id="lessonEvaluate" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 13l3 3 5-6"/></svg>Realizar evaluación<small>Pon a prueba tus conocimientos.</small></button></div><button id="lessonReplay" class="finish-replay" type="button">↻ Volver a ver la clase</button></div></section><div id="miniAvatarBubble" hidden><video id="miniAvatarVideo" playsinline autoplay muted aria-label="Instructora virtual ECO"></video></div><audio id="miniAvatarAudio" autoplay playsinline hidden></audio><div id="voiceOverlay" class="voice-overlay" data-state="starting" hidden><div class="voice-wave" id="voiceWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong id="voiceOverlayTitle" role="status" aria-live="polite">Preparando micrófono…</strong><small id="voiceOverlayHint">Mantén presionado</small><span id="rtClock" role="timer" aria-live="off" hidden>05:00</span></div></div>
 
 <div id="lessonControls" class="lesson-controls"><span id="rtBudget" role="status">Instructor · 05:00 disponibles</span><span id="lessonProgress" class="lesson-progress" role="status">Mentori · Preparando video</span><div id="lessonVolumeControls" class="lesson-volume" hidden><button id="lessonMute" class="secondary" type="button" aria-label="Silenciar video" title="Silenciar video" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path id="lessonSoundWaves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button><label id="lessonVolumeLabel" class="lesson-volume-slider"><span class="volume-caption">Volumen</span><input id="lessonVolume" type="range" min="0" max="100" step="1" value="100" aria-label="Volumen del video"><span id="lessonVolumeValue">100%</span></label><small id="lessonHardwareVolume" hidden>Volumen: botones o Centro de control</small></div></div><div id="lessonCallSlot" class="lesson-call-slot"><div class="call-controls"><div class="call-center"><button id="mic" class="connection" type="button" aria-label="Mantén presionado para hablar; suelta para enviar" aria-describedby="micHint" aria-pressed="false" title="Mantén presionado para hablar" data-state="idle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><span id="micHint" class="ptt-hint">Mantén presionado</span></div></div></div><button id="lessonReturn" type="button" class="secondary" hidden>Volver al video</button><div class="statusgroup" aria-live="polite"><p id="status">Preparado para iniciar.</p></div><div class="voice-feedback"><p id="micStatus" class="small statusline" role="status">Mantén presionado para hablar.</p><small style="font-size:10px;color:#747b83">Aula Mentori V0.5.8 · Realtime Mini + Avatar</small><button id="micPermissionRetry" class="secondary" type="button" hidden>Habilitar micrófono</button></div></div>
@@ -180,17 +180,15 @@ classAudioMode('playback');
 
 let tema,progresoInicial={};
 try{
- const [detalle,datos]=await Promise.all([UNE.request('tema',{idTema:temaId}),UNE.request('portal')]);
- const paso=UNE.courseSequence(datos.portal,datos.progreso||{}).find(p=>p.tema.id===temaId);
- if(!paso?.habilitado)throw Error('Este tema está bloqueado. Concluye el tema anterior para continuar.');
+ const detalle=await UNE.request('tema',{idTema:temaId});
  tema=detalle;
- progresoInicial=datos.progreso||{};
+ progresoInicial={[temaId]:detalle.progreso||{}};
 }catch(e){
  document.querySelector('main').textContent='No fue posible abrir el aula: '+e.message;
  throw e;
 }
 if(tema.modalidad==='Presencial'){
- const destino=tema.evaluacion&&!tema.yaRespondio?'./mentori.html?tema='+encodeURIComponent(temaId):'./mentori.html';
+ const destino=tema.evaluacion&&!tema.yaRespondio?'./mentori.html?aula=1&tema='+encodeURIComponent(temaId):'./mentori.html';
  location.replace(destino);
  // No arrancar reproductor, avatar ni grabación para una inscripción presencial.
  await new Promise(()=>{});
@@ -202,7 +200,7 @@ window.UE={
  save:(cambio)=>{
   estadoVideo={...estadoVideo,...cambio};
   const ahora=Date.now();
-  if(tema.videoUrl&&(cambio.completedVideo||ahora-ultimoEnvio>20000)){
+  if(tema.videoUrl&&(cambio.completedVideo||ahora-ultimoEnvio>60000)){
    ultimoEnvio=ahora;
    void UNE.request('progreso',{idTema:temaId,seconds:estadoVideo.seconds,duration:estadoVideo.duration,completed:estadoVideo.completedVideo}).catch(err=>console.warn('No se guardó el avance:',err.message));
   }
@@ -286,6 +284,7 @@ $('lessonTalk').onclick=()=>{if(!finishMenuAvailable()||finishMenuBusy()||rtRema
 $('lessonEvaluate').querySelector('small').textContent=tema.evaluacion&&!tema.yaRespondio&&tema.preguntas?.length?'Pon a prueba tus conocimientos.':'Regresa al listado de temas.';
 $('lessonEvaluate').childNodes.forEach(n=>{if(n.nodeType===3&&n.textContent.includes('Realizar evaluación'))n.textContent=tema.evaluacion&&!tema.yaRespondio&&tema.preguntas?.length?'Realizar evaluación':'Terminar tema';});
 $('lessonEvaluate').onclick=async()=>{if(!finishMenuAvailable()||finishMenuBusy())return;
+ if(!tema.videoUrl){location.href='./mentori.html?aula=1';return;}
  const evalDisponible=tema.evaluacion&&!tema.yaRespondio&&Array.isArray(tema.preguntas)&&tema.preguntas.length>0;
  const duration=tema.videoUrl?(Number(lessonPlayer?.getDuration())||UE.load().duration):0;
  const seconds=tema.videoUrl?Math.max(lessonTime(),UE.load().seconds,duration-1):0;
@@ -293,8 +292,9 @@ $('lessonEvaluate').onclick=async()=>{if(!finishMenuAvailable()||finishMenuBusy(
   const saved=await UNE.request('progreso',{idTema:temaId,seconds,duration,completed:true});
   if(!saved.completado)throw Error('El video todavía no se ha completado.');
  }catch(e){status('No se pudo guardar el avance: '+e.message,true);return;}
- location.href=evalDisponible?'./mentori.html?tema='+encodeURIComponent(temaId):'./mentori.html';
+ location.href='./mentori.html?aula=1';
 };
+if(!tema.videoUrl){$('lessonReplay').hidden=true;}
 $('lessonReplay').onclick=()=>{if(!finishMenuAvailable()||finishMenuBusy())return;lessonEnded=false;lessonHasPlayed=false;lessonPlaying=false;lessonBlocked=false;lessonError='';status('Clase de Mentori.');showLessonView();showLessonProgress();if(!lessonLoadStarted){loadLesson();return;}if(!lessonReady)return;try{lessonPlayer.seekTo(0,true);lessonPlayer.playVideo();}catch(_){lessonBlocked=true;showLessonProgress();}};
 $('lessonReturn').onclick=()=>{if(rt)rtFinish(rt,'Consulta finalizada.');};
 function iaStatus(t){setTextIfChanged($('iaStatus'),t);}
