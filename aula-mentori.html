@@ -623,7 +623,7 @@ function miniAudio(x,encoded){
 }
 
 // Recepción pasiva: nunca publicamos micrófono o cámara en LiveKit.
-// La única voz audible procede de Itzel en LITE, o del PCM directo en fallback.
+// La única voz audible procede del instructor en LITE, o del PCM directo en fallback.
 let miniLKPromise=null;
 // V0.7.6: reproducción nativa del audio remoto, sin ganancia ni filtros locales.
 function miniPrepareAvatarElements(){
@@ -834,7 +834,7 @@ window.addEventListener('pagehide',()=>{
 });
 if(lessonEnded)status('Clase finalizada. Elige cómo continuar.');
 update();
-iaStatus('Consulta a Itzel por voz.');$('question').disabled=true;$('question').placeholder='Consulta por micrófono';$('question').hidden=true;$('ask').hidden=true;
+iaStatus('Consulta al Instructor Virtual de Mentoring por voz.');$('question').disabled=true;$('question').placeholder='Consulta por micrófono';$('question').hidden=true;$('ask').hidden=true;
 rtSetup();
 // No iniciar YouTube mientras se solicita autorización: detener la pista y restaurar playback primero.
 await authorizeEntryMic();
