@@ -158,6 +158,9 @@ const mc=/^MC-[a-f0-9-]{36}$/i.test(temaId||'');
 let pase='',mcDrive=false,mcCola=Promise.resolve(),mcGuardado=false;
 const salida='./aula.html?modulo=mis-cursos';
 function volverCurso(){
+ if(sessionStorage.getItem('mc.session')){
+  location.replace('./mis-cursos.html');return;
+ }
  window.close();
  setTimeout(()=>location.replace(salida),250);
 }
