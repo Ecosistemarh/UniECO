@@ -71,11 +71,11 @@ header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:au
       <small>Acreditación de conocimientos y competencias.</small>
       <span class="entry-state">Próximamente</span>
     </button>
-    <button class="entry-button" type="button" disabled aria-disabled="true">
+    <button id="openMisCursos" class="entry-button primary-entry" type="button">
       <span class="entry-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="9" y="13" width="46" height="32" rx="4"/><path d="M23 53h18M32 45v8M17 21h13v16H17zM35 23h12M35 29h12M35 35h8"/><path d="m20 28 3 3 4-6"/></svg></span>
       <strong>Mis Cursos</strong>
       <small>Consulta tus capacitaciones asignadas.</small>
-      <span class="entry-state">Próximamente</span>
+      <span class="entry-state">Entrar</span>
     </button>
     <button class="entry-button" type="button" disabled aria-disabled="true">
       <span class="entry-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="9" y="9" width="20" height="20" rx="3"/><rect x="35" y="9" width="20" height="20" rx="3"/><rect x="9" y="35" width="20" height="20" rx="3"/><rect x="35" y="35" width="20" height="20" rx="3"/><path d="M15 19h8m22-4v8m-4-4h8M15 43h8m-8 5h8m18-3 3 3 6-6"/></svg></span>
@@ -102,6 +102,7 @@ const entry=document.getElementById('entry'),access=document.getElementById('acc
 document.getElementById('openInduction').addEventListener('click',()=>{
  entry.hidden=true;access.hidden=false;document.getElementById('nomina').focus();
 });
+document.getElementById('openMisCursos').addEventListener('click',()=>location.assign('./aula.html?modulo=mis-cursos'));
 document.getElementById('openMentori').addEventListener('click',()=>{
  location.assign("./mentori.html");
 });

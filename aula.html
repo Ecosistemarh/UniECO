@@ -1,1 +1,10 @@
-<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aula · Universidad ECO</title><meta http-equiv="refresh" content="0;url=./induccion.html"></head><body><p>Esta ruta anterior ya no está activa. <a href="./induccion.html">Ir a Universidad ECO</a>.</p><script>location.replace('./induccion.html');</script></body></html>
+<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aula · Universidad ECO</title></head><body>
+<p><a id="destino" href="./induccion.html">Entrar a Inducción</a></p>
+<script>
+const destino=document.getElementById('destino');
+if(new URLSearchParams(location.search).get('modulo')==='mis-cursos'){
+  destino.href='https://script.google.com/macros/s/AKfycbzt_YXOngltBij7uipZ_hrwyIwg1S1CLVB6ULbwzlj7fxd9pYRnuvS5i62WDBPrLKrYQQ/exec?alumno=1';
+  destino.textContent='Entrar a Mis Cursos';
+}
+location.replace(destino.href);
+</script></body></html>
