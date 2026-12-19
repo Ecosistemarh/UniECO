@@ -112,7 +112,7 @@ function clear(){
  Object.keys(sessionStorage).filter(k=>k.startsWith('uni.mc.')).forEach(k=>sessionStorage.removeItem(k));
 }
 function login(){
- show('<section class="card login"><h2>Ingresa a Mis Cursos</h2><p class="muted">Escribe tu número de nómina para consultar los cursos que te asignó Recursos Humanos.</p><form id="access"><label for="nomina">Número de nómina</label><input id="nomina" required maxlength="25" autocomplete="off" placeholder="Ej. 12345"><button class="wide">Ingresar</button></form></section>');
+ show('<section class="card login"><h2>Ingresa a Mis Cursos</h2><form id="access"><label for="nomina">Número de nómina</label><input id="nomina" required maxlength="25" autocomplete="off" placeholder="Ej. 12345"><button class="wide">Ingresar</button></form></section>');
  $('access').onsubmit=e=>{e.preventDefault();run(async()=>{
   const r=await request('login',{nomina:$('nomina').value.trim()});
   token=r.token;sessionStorage.setItem(key,token);await list();
@@ -129,6 +129,10 @@ async function list(){
 async function open(id){
  const c=await request('course',{curso:id});course=c;sessionStorage.setItem(ck,id);
  const videos=c.videos.map((v,i)=>{
+  if(v.habilitado===false||c.videos.slice(0,i).some(x=>!x.completo)){
+   sessionStorage.removeItem('uni.mc.MC-'+v.id);
+   return card(i,v.titulo,'','<span class="course-action topic-lock">🔒 Bloqueado</span>').replace('class="topic"','class="topic topic-locked"');
+  }
   const pct=v.completo?100:Math.min(99,Math.round(v.avance*100));
   const u=new URL(v.aula);
   if(u.origin!==location.origin||u.pathname!==new URL('./aula-eco.html',location.href).pathname)throw Error('Dirección del aula inválida.');
@@ -138,7 +142,8 @@ async function open(id){
   return card(i,v.titulo,v.completo?'Concluido · Video: 100%':'Avance del video: '+pct+'%','<a class="button course-action" href="./aula-eco.html?tema=MC-'+encodeURIComponent(v.id)+'">'+(v.completo?'Consultar':'Entrar al aula')+'</a>','<div class="topic-progress" role="progressbar" aria-label="Avance del video" aria-valuenow="'+pct+'"><span class="topic-progress-fill" style="width:'+pct+'%"></span></div>');
  }).join('');
  const exams=c.examenes.map((e,i)=>{
-  const detail=!e.disponible?'Completa los videos requeridos':e.puedeResponder?'Evaluación disponible':'Evaluación registrada';
+  e.disponible=e.disponible&&c.videos.length>0&&c.videos.every(v=>v.completo);
+  const detail=!e.disponible?'':e.puedeResponder?'Evaluación disponible':'Evaluación registrada';
   const action=e.disponible&&e.puedeResponder?btn('Realizar evaluación','exam',e.id,'button course-action'):'<span class="course-action topic-lock">'+(e.disponible?'Presentado':'🔒 Bloqueado')+'</span>';
   const row=card(c.videos.length+i,e.titulo,detail,action,e.intentos.map((a,n)=>'<div>'+btn('Intento '+(n+1)+' · '+a.calificacion+'/100','review',a.id,'back')+'</div>').join(''));
   return e.disponible?row:row.replace('class="topic"','class="topic topic-locked"');
