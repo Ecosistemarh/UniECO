@@ -153,7 +153,41 @@ html.unieco-lesson-mode .media-side>.voice-feedback{order:5;min-height:40px;disp
 <details class="tools" id="tools"><summary>Diagnóstico</summary><p id="clockNote" class="small clocknote" role="status">El tiempo de consulta comienza al conectar con el instructor.</p></details></section>
 </main>
 <script type="module">
-if(!UNE.session()){location.replace("./index.html");throw Error("Ingresa con tu nómina");}
+const temaId=new URLSearchParams(location.search).get('tema');
+const mc=/^MC-[a-f0-9-]{36}$/i.test(temaId||'');
+let pase='',mcDrive=false,mcCola=Promise.resolve(),mcGuardado=false;
+const salida='./aula.html?modulo=mis-cursos';
+function volverCurso(){
+ window.close();
+ setTimeout(()=>location.replace(salida),250);
+}
+if(mc){
+ const key='uni.mc.'+temaId;
+ pase=new URLSearchParams(location.hash.slice(1)).get('pase')||'';
+ try{if(pase)sessionStorage.setItem(key,pase);else pase=sessionStorage.getItem(key)||'';}catch(_){}
+ history.replaceState(null,'',location.pathname+location.search);
+ if(!/^[a-f0-9-]{72}$/i.test(pase)){location.replace(salida);throw Error('Abre la clase desde Mis Cursos.');}
+ document.getElementById('lessonProgress').textContent='Abriendo Mis Cursos…';
+ document.querySelector('.lesson-loading-message').textContent='Preparando tu clase…';
+}
+function mcApi(op,data={}){
+ return rtPost('/api/voice/authorize',pase,{...data,topic:temaId,op});
+}
+function mcAvance(p){
+ if(mcDrive||mcGuardado||!p.duration)return Promise.resolve({completado:mcGuardado});
+ mcCola=mcCola.catch(()=>{}).then(async()=>{
+  if(mcGuardado)return {completado:true};
+  const r=await mcApi('progress',{seconds:p.seconds,duration:p.duration});
+  mcGuardado=r.completado;
+  if(!mcGuardado&&p.completed&&lessonEnded){
+   const pos=Math.round(100*(r.avance||0));
+   document.getElementById('lessonEvaluate').querySelector('small').textContent='Avance registrado: '+pos+' %. Repite las partes pendientes.';
+  }
+  return r;
+ });
+ return mcCola;
+}
+if(!mc&&!UNE.session()){location.replace("./index.html");throw Error("Ingresa con tu nómina");}
 // Comenzar el despertar de Render en paralelo a las consultas del aula, sin iniciar conversación.
 const RT_BASE='https://eco-realtime.onrender.com',RT_MAX=300;
 let rtHealthTask=null,rtWarmState='preparing';
@@ -162,9 +196,9 @@ const RT_WARM_DELAYS=[0,5000,12000,20000,30000],RT_WARM_LIMIT=150000;
 const rtWarmDeadline=Date.now()+RT_WARM_LIMIT;
 function readRtHealth(timeout=85000){if(!rtHealthTask)rtHealthTask=fetch(RT_BASE+'/health',{mode:'cors',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(timeout)}).then(r=>{if(!r.ok)throw Error('Instructor no disponible (HTTP '+r.status+').');return r.json();}).finally(()=>{rtHealthTask=null;});return rtHealthTask;}
 const rtHealthPromise=readRtHealth().catch(()=>null);
-const temaId=new URLSearchParams(location.search).get('tema');
+
 if(new URL(location.href).searchParams.has('motor')){const u=new URL(location.href);u.searchParams.delete('motor');history.replaceState(history.state,'',u.href);}
-if(!/^IND-\d{2}$/.test(String(temaId||'')))throw Error('Tema no válido');
+if(!mc&&!/^IND-\d{2}$/.test(String(temaId||'')))throw Error('Tema no válido');
 // V0.7.3: no abrir el micrófono durante la reproducción multimedia.
 const MIC_CONSTRAINTS={audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}};
 // Mantener separados la plataforma de audio y el ciclo de vida del micrófono.
@@ -183,11 +217,20 @@ classAudioMode('playback');
 
 let tema,progresoInicial={};
 try{
+ if(mc){
+  const d=await mcApi('open');
+  mcDrive=d.fuente.tipo==='drive';
+  if(!(mcDrive?/^[\w-]{10,}$/:/^[\w-]{11}$/).test(d.fuente.id))throw Error('Video inválido.');
+  tema={titulo:d.titulo,videoUrl:mcDrive?'https://drive.google.com/file/d/'+d.fuente.id+'/preview':'https://youtu.be/'+d.fuente.id,hasMaterial:d.hasMaterial};
+  progresoInicial[temaId]=d.progress;
+  mcGuardado=d.progress.completed;
+ }else{
  const [detalle,datos]=await Promise.all([UNE.request('tema',{idTema:temaId}),UNE.request('portal')]);
  const paso=UNE.courseSequence(datos.portal,datos.progreso||{}).find(p=>p.tema.id===temaId);
  if(!paso?.habilitado)throw Error('Este tema está bloqueado. Concluye el tema anterior para continuar.');
  tema=detalle;
  progresoInicial=datos.progreso||{};
+ }
 }catch(e){
  document.querySelector('main').textContent='No fue posible abrir el aula: '+e.message;
  throw e;
@@ -205,15 +248,30 @@ window.UE={
  save:(cambio)=>{
   estadoVideo={...estadoVideo,...cambio};
   const ahora=Date.now();
-  if(tema.videoUrl&&(cambio.completedVideo||ahora-ultimoEnvio>20000)){
+  if(tema.videoUrl&&(cambio.completedVideo||ahora-ultimoEnvio>(mc?8000:20000))){
    ultimoEnvio=ahora;
-   void UNE.request('progreso',{idTema:temaId,seconds:estadoVideo.seconds,duration:estadoVideo.duration,completed:estadoVideo.completedVideo}).catch(err=>console.warn('No se guardó el avance:',err.message));
+   if(mc)void mcAvance({...estadoVideo,completed:!!cambio.completedVideo}).catch(()=>{document.getElementById('lessonProgress').textContent='Error al guardar. Reintentando…';});
+   else void UNE.request('progreso',{idTema:temaId,seconds:estadoVideo.seconds,duration:estadoVideo.duration,completed:estadoVideo.completedVideo}).catch(err=>console.warn('No se guardó el avance:',err.message));
   }
   return {...estadoVideo};
  }
 };
 document.querySelector('.header-tools .tag').textContent=tema.titulo;
 const linkTemas=document.getElementById('linkTemas');
+if(mc){
+ linkTemas.parentElement.style.setProperty('display','block','important');
+ linkTemas.href=salida;linkTemas.textContent='← Volver a Mis Cursos';
+ linkTemas.onclick=async e=>{
+  e.preventDefault();
+  if(lessonReady&&!mcDrive&&!mcGuardado){
+   lessonPlayer.pauseVideo();
+   linkTemas.textContent='Guardando avance…';
+   try{await mcAvance({seconds:lessonTime(),duration:lessonPlayer.getDuration()});}
+   catch(_){linkTemas.textContent='Reintentar guardado y volver';if(!confirm('No se pudo guardar el último avance. ¿Salir de todos modos?'))return;}
+  }
+  volverCurso();
+ };
+}
 const adicionales=[['Manual',tema.manualUrl],['Presentación',tema.slidesUrl]].filter(([_,url])=>/^https:\/\//i.test(String(url||'')));
 if(adicionales.length&&linkTemas){
  const recursos=document.createElement('div');recursos.style.cssText='display:flex;flex-wrap:wrap;gap:12px;margin:8px 0 14px';
@@ -229,7 +287,7 @@ let rtProbeTask=null,rtProbeError='',rt=null,rtHealth=null,rtGrant=null,rtGrantT
 let aiBusy=false,lastAnswer='',reading=false;
 const LESSON_VIDEO=(function(v){try{const u=new URL(v);if(u.hostname==='youtu.be')return u.pathname.slice(1).split('/')[0];if(/(?:^|\.)youtube(?:-nocookie)?\.com$/.test(u.hostname)){return u.searchParams.get('v')||(u.pathname.match(/\/(?:embed|shorts|live)\/([^/]+)/)||[])[1]||'';}}catch(_){}return '';})(tema.videoUrl);
 // Respaldo local del saldo por sesión y tema, incluso al recargar o volver al aula.
-const RT_BUDGET_KEY='unieco.voice.used.v1:'+UNE.session().token+':'+temaId,RT_LIMIT_MS=RT_MAX*1000;
+const RT_BUDGET_KEY='unieco.voice.used.v1:'+(mc?pase.slice(-12):UNE.session().token)+':'+temaId,RT_LIMIT_MS=RT_MAX*1000;
 function rtReadUsed(){try{return Math.max(0,Math.min(RT_LIMIT_MS,Number(sessionStorage.getItem(RT_BUDGET_KEY))||0));}catch(_){return 0;}}
 let rtUsedMs=rtReadUsed(),rtStoredMs=rtUsedMs;
 function rtSaveUsed(ms,force=false){rtUsedMs=Math.max(rtUsedMs,Math.min(RT_LIMIT_MS,Math.max(0,ms)));if(rtUsedMs===rtStoredMs||(!force&&rtUsedMs-rtStoredMs<1000&&rtUsedMs<RT_LIMIT_MS))return;try{sessionStorage.setItem(RT_BUDGET_KEY,String(rtUsedMs));rtStoredMs=rtUsedMs;}catch(_){}}
@@ -240,8 +298,8 @@ let lessonView=true,lessonEnded=UE.load().completedVideo,lessonHasPlayed=false,l
 function showLessonView(){
  document.documentElement.classList.add('unieco-lesson-mode');
  const frame=$('mediaFrame'),pending=$('lessonLoading');
- pending.hidden=!lessonView||lessonEnded||lessonReady;
- setTextIfChanged(pending.querySelector('.lesson-loading-message'),lessonError||'Preparando video de Inducción ECO…');
+ pending.hidden=mcDrive||!lessonView||lessonEnded||lessonReady;
+ setTextIfChanged(pending.querySelector('.lesson-loading-message'),lessonError||(mc?'Preparando tu video…':'Preparando video de Inducción ECO…'));
  pending.querySelector('.lesson-loading-spinner').hidden=!!lessonError;
  frame.classList.toggle('lesson-view',lessonView);
  $('lessonPlayer').hidden=(!lessonView&&!rt)||lessonEnded;
@@ -281,8 +339,8 @@ $('lessonMute').addEventListener('click',()=>{if(!lessonReady)return;const muted
 
 function lessonTime(){try{return Math.max(0,Number(lessonPlayer?.getCurrentTime())||0);}catch(_){return 0;}}
 function lessonClock(t){const n=Math.max(0,Math.floor(Number(t)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
-function showLessonProgress(){if(!lessonView)return;let message=lessonEnded?'Clase finalizada. Elige cómo continuar.':lessonError||(!lessonReady?'Inducción · Preparando video':lessonBlocked?'Pulsa el video para continuar.':'Inducción · '+lessonClock(lessonTime())+' / '+lessonClock(lessonPlayer?.getDuration()));if($('lessonProgress').textContent!==message)$('lessonProgress').textContent=message;}
-function loadLesson(){if(lessonLoadStarted)return;lessonLoadStarted=true;const boot=()=>{if(lessonPlayer)return;lessonPlayer=new YT.Player('lessonPlayer',{videoId:LESSON_VIDEO,playerVars:{controls:0,disablekb:1,playsinline:1,rel:0,fs:0,origin:location.origin},events:{onReady:e=>{lessonReady=true;lessonError='';if(!micPrepared()&&!rt&&micPermission!=='checking')classAudioMode('playback');if(lessonVolumeSetting!==null||lessonMuted)setLessonSound(e.target);e.target.getIframe().setAttribute('title','Clase de Inducción');const saved=UE.load();if(!saved.completedVideo&&saved.seconds>0)e.target.seekTo(saved.seconds,true);showLessonView();showLessonProgress();},onStateChange:e=>{lessonPlaying=e.data===1;if(lessonPlaying){if(!lessonView){e.target.pauseVideo();return;}if(lessonEnded)status('Clase de Inducción.');lessonHasPlayed=true;lessonEnded=false;lessonBlocked=false;}if(e.data===0&&lessonView&&lessonHasPlayed){lessonEnded=true;UE.save({completedVideo:true,seconds:lessonTime(),duration:Number(lessonPlayer.getDuration())||0});status('Clase finalizada. Elige cómo continuar.');}showLessonView();showLessonProgress();},onAutoplayBlocked:()=>{lessonPlaying=false;lessonBlocked=true;showLessonView();showLessonProgress();},onError:e=>{lessonReady=false;lessonError='YouTube no permite reproducir este video aquí (código '+e.data+').';showLessonView();showLessonProgress();}}});};if(window.YT?.Player)boot();else{window.onYouTubeIframeAPIReady=boot;const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.onerror=()=>{lessonError='No se pudo cargar YouTube. Recarga la página.';showLessonView();showLessonProgress();};document.head.append(script);}lessonTick=setInterval(()=>{showLessonProgress();if(lessonReady&&lessonPlaying&&!lessonEnded&&!UE.load().completedVideo){const d=Number(lessonPlayer.getDuration())||0;if(d)UE.save({seconds:lessonTime(),duration:d});}},1000);}
+function showLessonProgress(){if(!lessonView)return;let message=mcDrive?'Drive · Avance sujeto a validación manual':lessonEnded?'Clase finalizada. Elige cómo continuar.':lessonError||(!lessonReady?(mc?'Mis Cursos · Preparando video':'Inducción · Preparando video'):lessonBlocked?'Pulsa el video para continuar.':(mc?'Mis Cursos · ':'Inducción · ')+lessonClock(lessonTime())+' / '+lessonClock(lessonPlayer?.getDuration()));if($('lessonProgress').textContent!==message)$('lessonProgress').textContent=message;}
+function loadLesson(){if(mcDrive||lessonLoadStarted)return;lessonLoadStarted=true;const boot=()=>{if(lessonPlayer)return;lessonPlayer=new YT.Player('lessonPlayer',{videoId:LESSON_VIDEO,playerVars:{controls:0,disablekb:1,playsinline:1,rel:0,fs:0,origin:location.origin},events:{onReady:e=>{lessonReady=true;lessonError='';if(!micPrepared()&&!rt&&micPermission!=='checking')classAudioMode('playback');if(lessonVolumeSetting!==null||lessonMuted)setLessonSound(e.target);e.target.getIframe().setAttribute('title',tema.titulo);const saved=UE.load();if(!saved.completedVideo&&saved.seconds>0&&(!mc||saved.seconds<saved.duration-1))e.target.seekTo(saved.seconds,true);showLessonView();showLessonProgress();},onStateChange:e=>{if(mc&&lessonPlaying&&e.data===2&&!mcGuardado)void mcAvance({seconds:lessonTime(),duration:e.target.getDuration()}).catch(()=>{});lessonPlaying=e.data===1;if(lessonPlaying){if(mc&&!mcGuardado){ultimoEnvio=Date.now();void mcAvance({seconds:lessonTime(),duration:e.target.getDuration()}).catch(()=>{});}if(!lessonView){e.target.pauseVideo();return;}if(lessonEnded)status(tema.titulo);lessonHasPlayed=true;lessonEnded=false;lessonBlocked=false;}if(e.data===0&&lessonView&&lessonHasPlayed){lessonEnded=true;UE.save({completedVideo:true,seconds:lessonTime(),duration:Number(lessonPlayer.getDuration())||0});status('Clase finalizada. Elige cómo continuar.');}showLessonView();showLessonProgress();},onAutoplayBlocked:()=>{lessonPlaying=false;lessonBlocked=true;showLessonView();showLessonProgress();},onError:e=>{lessonReady=false;lessonError='YouTube no permite reproducir este video aquí (código '+e.data+').';showLessonView();showLessonProgress();}}});};if(window.YT?.Player)boot();else{window.onYouTubeIframeAPIReady=boot;const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.onerror=()=>{lessonError='No se pudo cargar YouTube. Recarga la página.';showLessonView();showLessonProgress();};document.head.append(script);}lessonTick=setInterval(()=>{showLessonProgress();if(lessonReady&&lessonPlaying&&!lessonEnded&&!UE.load().completedVideo){const d=Number(lessonPlayer.getDuration())||0;if(d)UE.save({seconds:lessonTime(),duration:d});}},1000);}
 function finishMenuAvailable(){return !rt&&lessonView&&lessonEnded;}
 function finishMenuBusy(){return !!rt||aiBusy||reading;}
 $('lessonTalk').onclick=()=>{if(!finishMenuAvailable()||finishMenuBusy()||rtRemaining()<=0)return;prepareAudioFromGesture();rtStart(false);};
@@ -293,12 +351,17 @@ $('lessonEvaluate').onclick=async()=>{if(!finishMenuAvailable()||finishMenuBusy(
  const duration=tema.videoUrl?(Number(lessonPlayer?.getDuration())||UE.load().duration):0;
  const seconds=tema.videoUrl?Math.max(lessonTime(),UE.load().seconds,duration-1):0;
  try{
+  if(mc){
+   const result=await mcAvance({seconds,duration,completed:true});
+   if(!result.completado&&!mcDrive&&!confirm('Falta registrar parte del video. ¿Quieres volver al curso sin completar esta clase?'))return;
+   volverCurso();return;
+  }
   const saved=await UNE.request('progreso',{idTema:temaId,seconds,duration,completed:true});
   if(!saved.completado)throw Error('El video todavía no se ha completado.');
  }catch(e){status('No se pudo guardar el avance: '+e.message,true);return;}
  location.href=evalDisponible?'./evaluacion-eco.html?tema='+encodeURIComponent(temaId):'./induccion.html';
 };
-$('lessonReplay').onclick=()=>{if(!finishMenuAvailable()||finishMenuBusy())return;lessonEnded=false;lessonHasPlayed=false;lessonPlaying=false;lessonBlocked=false;lessonError='';status('Clase de Inducción.');showLessonView();showLessonProgress();if(!lessonLoadStarted){loadLesson();return;}if(!lessonReady)return;try{lessonPlayer.seekTo(0,true);lessonPlayer.playVideo();}catch(_){lessonBlocked=true;showLessonProgress();}};
+$('lessonReplay').onclick=()=>{if(!finishMenuAvailable()||finishMenuBusy())return;lessonEnded=false;lessonHasPlayed=false;lessonPlaying=false;lessonBlocked=false;lessonError='';status(tema.titulo);showLessonView();showLessonProgress();if(!lessonLoadStarted){loadLesson();return;}if(!lessonReady)return;try{lessonPlayer.seekTo(0,true);lessonPlayer.playVideo();}catch(_){lessonBlocked=true;showLessonProgress();}};
 $('lessonReturn').onclick=()=>{if(rt)rtFinish(rt,'Consulta finalizada.');};
 function iaStatus(t){setTextIfChanged($('iaStatus'),t);}
 function micStatus(t){setTextIfChanged($('micStatus'),t);}
@@ -421,7 +484,7 @@ async function submitQuestion(){
  aiBusy=true;update();iaStatus('Consultando el contenido de '+tema.titulo+'…');
  try{
   const history=Array.from($('answers').querySelectorAll('p')).slice(-8).map(p=>({role:p.querySelector('strong')?.textContent.startsWith('Tú')?'user':'assistant',content:p.textContent.replace(/^(Tú|Instructor):\\s*/,'')}));
-  const resp=await UNE.request('asistente',{idTema:temaId,mensaje:question,historial:history});
+  const resp=mc?await mcApi('ask',{mensaje:question,historial:history}):await UNE.request('asistente',{idTema:temaId,mensaje:question,historial:history});
   if(!resp.configurado||!resp.respuesta)throw Error(resp.respuesta||'Instructor no configurado.');
   addMessage('Tú',question);addMessage('Instructor',resp.respuesta);lastAnswer=resp.respuesta;$('question').value='';iaStatus('Respuesta del instructor.');
   readTextAnswer(resp.respuesta,wasPlaying);
@@ -736,9 +799,9 @@ async function rtPost(route,token,body){
 function rtGetGrant(){
  if(rtGrant&&Date.now()+10000<rtGrant.expires)return Promise.resolve(rtGrant.value);
  if(rtGrantTask)return rtGrantTask;
- const token=UNE.session()?.token;
+ const token=mc?pase:UNE.session()?.token;
  if(!token)return Promise.reject(Error('Ingresa nuevamente a Universidad ECO.'));
- rtGrantTask=rtPost('/api/voice/authorize',token,{topic:temaId}).then(d=>{
+ rtGrantTask=(mc?mcApi('voice'):rtPost('/api/voice/authorize',token,{topic:temaId})).then(d=>{
   if(typeof d.grant!=='string'||d.grant.length<40)throw Error('No se confirmó tu acceso al instructor.');
   rtGrant={value:d.grant,expires:Date.now()+Math.min(Number(d.expiresIn)||300,300)*1000};
   return rtGrant.value;
@@ -765,6 +828,7 @@ function rtFinish(x,message,resume=true,leaving=false){
  }
 }
 function rtStart(askImmediately=true){
+ if(mc&&!tema.hasMaterial){iaStatus('Falta el material de consulta del curso.');return;}
  if(rt||aiBusy||reading||micPermission==='checking')return;
  if(rtWarmState!=='ready'){if(rtWarmState==='unavailable')void rtCheckHealth();return;}
  if(rtRemaining()<=0){micStatus('Se agotaron los 5 minutos de consulta de esta clase.');update();return;}
@@ -780,8 +844,8 @@ async function miniConnect(x){
  x.connectTimeout=setTimeout(()=>{if(rt===x&&!x.ready)rtFinish(x,'No se pudo conectar con el instructor. Intenta nuevamente.');},120000);
  try{
   const health=rtHealth||await readRtHealth();if(x.ended)return;rtHealth=health;
-  if(!health?.configured||!health.courseContextReady||health.classroomMotor!=='mini'||health.classroomModel!=='gpt-realtime-2.1-mini')throw Error('El servidor Mini todavía no está disponible. Recarga el aula.');
-  const token=await rtGetGrant();if(x.ended)return;
+  if(!health?.configured||(!mc&&!health.courseContextReady)||health.classroomMotor!=='mini'||health.classroomModel!=='gpt-realtime-2.1-mini')throw Error('El servidor Mini todavía no está disponible. Recarga el aula.');
+  const token=await rtGetGrant();if(mc)rtGrant=null;if(x.ended)return;
   const ws=x.ws=new WebSocket(RT_BASE.replace(/^https:/,'wss:')+'/api/mini/socket');
   ws.onopen=()=>{if(x.ended){ws.close();return;}ws.send(JSON.stringify({type:'auth',grant:token,topic:temaId,avatar:health.avatar===true&&health.avatarMode==='LITE'}));};
   ws.onerror=()=>{if(!x.ended)rtFinish(x,'No se pudo conectar con el instructor.');};
@@ -828,10 +892,10 @@ function rtCheckHealth(initial){
    try{
     const d=attempt===0&&initial?await initial:await readRtHealth(Math.min(85000,Math.max(1,deadline-Date.now())));
     if(!micPageActive)return false;
-    if(!d?.configured||!d.courseContextReady||d.classroomMotor!=='mini'||d.classroomModel!=='gpt-realtime-2.1-mini')throw Error('Mini no disponible');
+    if(!d?.configured||(!mc&&!d.courseContextReady)||d.classroomMotor!=='mini'||d.classroomModel!=='gpt-realtime-2.1-mini')throw Error('Mini no disponible');
     rtHealth=d;rtWarmState='ready';rtProbeError='';
     if(d.avatar===true&&d.avatarMode==='LITE')void miniLoadLK().catch(()=>{});
-    void rtGetGrant().catch(()=>{});
+    if(mc&&!tema.hasMaterial){iaStatus('Este curso aún no tiene material para la instructora.');return true;}void rtGetGrant().catch(()=>{});
     if(!rt){iaStatus('Instructor listo. Mantén presionado el micrófono para hablar.');rtRender();}
     return true;
    }catch(_){/* El siguiente intento continúa sin abrir una conversación. */}
@@ -854,6 +918,14 @@ window.addEventListener('pagehide',()=>{
  micPageActive=false;releasePreparedMic();
  if(gestureAudioContext){try{void gestureAudioContext.close().catch(()=>{});}catch(_){}gestureAudioContext=null;}
 });
+if(mc){
+ $('lessonEvaluate').querySelector('small').textContent='Regresa a Mis Cursos para consultar tus exámenes.';
+ if(mcDrive){
+  const frame=document.createElement('iframe');frame.id='lessonPlayer';frame.title=tema.titulo;frame.src=tema.videoUrl;frame.allowFullscreen=true;
+  $('lessonPlayer').replaceWith(frame);
+  lessonEnded=false;
+ }
+}
 if(lessonEnded)status('Clase finalizada. Elige cómo continuar.');
 update();
 iaStatus('Instructor de '+tema.titulo+' disponible por voz y texto.');
