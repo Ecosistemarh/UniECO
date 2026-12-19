@@ -159,7 +159,7 @@ let pase='',mcDrive=false,mcCola=Promise.resolve(),mcGuardado=false;
 const salida='./aula.html?modulo=mis-cursos';
 function volverCurso(){
  if(sessionStorage.getItem('mc.session')){
-  location.replace('./mis-cursos.html');return;
+  location.replace('./mis-cursos.html?v=082');return;
  }
  window.close();
  setTimeout(()=>location.replace(salida),250);
