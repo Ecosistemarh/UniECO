@@ -126,18 +126,27 @@ async function list(){
  const r=await request('studentList');
  show('<section class="list" aria-label="Cursos asignados">'+(r.cursos.map(c=>'<article class="topic"><div class="topic-info"><strong>'+esc(c.titulo)+'</strong></div>'+btn('Entrar','course',c.id,'button course-action')+'</article>').join('')||'<div class="phase">Todavía no tienes cursos publicados.</div>')+'</section>');
 }
+function paseVideo(v){
+ if(typeof v.aula!=='string'||!v.aula.startsWith(location.origin+location.pathname.slice(0,location.pathname.lastIndexOf('/')+1)+'aula-eco.html?tema=MC-'+encodeURIComponent(v.id)+'#'))return '';
+ const ticket=new URLSearchParams(v.aula.split('#')[1]).get('pase');
+ return /^[a-f0-9-]{72}$/i.test(ticket||'')?ticket:'';
+}
+function bloqueado(v,i,lista){return v.habilitado===false||lista.slice(0,i).some(x=>!x.completo)}
 async function open(id){
- const c=await request('course',{curso:id});course=c;sessionStorage.setItem(ck,id);
+ let c=await request('course',{curso:id});
+ if(c.videos.some((v,i,a)=>!bloqueado(v,i,a)&&!paseVideo(v)))c=await request('course',{curso:id});
+ course=c;sessionStorage.setItem(ck,id);
  const videos=c.videos.map((v,i)=>{
-  if(v.habilitado===false||c.videos.slice(0,i).some(x=>!x.completo)){
+  if(bloqueado(v,i,c.videos)){
    sessionStorage.removeItem('uni.mc.MC-'+v.id);
    return card(i,v.titulo,'','<span class="course-action topic-lock">🔒 Bloqueado</span>').replace('class="topic"','class="topic topic-locked"');
   }
   const pct=v.completo?100:Math.min(99,Math.round(v.avance*100));
-  const u=new URL(v.aula);
-  if(u.origin!==location.origin||u.pathname!==new URL('./aula-eco.html',location.href).pathname)throw Error('Dirección del aula inválida.');
-  const ticket=new URLSearchParams(u.hash.slice(1)).get('pase');
-  if(!ticket||u.searchParams.get('tema')!=='MC-'+v.id)throw Error('Pase de aula inválido.');
+  const ticket=paseVideo(v);
+  if(!ticket){
+   sessionStorage.removeItem('uni.mc.MC-'+v.id);
+   return card(i,v.titulo,'No se recibió el acceso al aula.',btn('Reintentar','course',id));
+  }
   sessionStorage.setItem('uni.mc.MC-'+v.id,ticket);
   return card(i,v.titulo,v.completo?'Concluido · Video: 100%':'Avance del video: '+pct+'%','<a class="button course-action" href="./aula-eco.html?tema=MC-'+encodeURIComponent(v.id)+'">'+(v.completo?'Consultar':'Entrar al aula')+'</a>','<div class="topic-progress" role="progressbar" aria-label="Avance del video" aria-valuenow="'+pct+'"><span class="topic-progress-fill" style="width:'+pct+'%"></span></div>');
  }).join('');
