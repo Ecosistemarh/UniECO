@@ -1,1 +1,174 @@
-<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mis cursos · Universidad ECO</title><meta http-equiv="refresh" content="0;url=./induccion.html"></head><body><p>Esta ruta anterior ya no está activa. <a href="./induccion.html">Ir a Universidad ECO</a>.</p><script>location.replace('./induccion.html');</script></body></html>
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#415969">
+<title>Mis Cursos · Universidad ECO</title>
+<link rel="stylesheet" href="./estilos.css?v=021">
+
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="./icons/icon-180.png" sizes="180x180">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="UniECO">
+<script src="./pwa.js" defer></script>
+<style>
+.intro{margin:22px 0 18px}.intro h2{margin:0 0 8px}.list{display:grid;gap:10px;margin:16px 0 28px}
+.topic{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #dce3e7;border-radius:12px;padding:13px 15px;min-height:66px}
+.topic-index{flex:0 0 40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#f1f4f5;color:#52616a;font-size:13px;font-weight:750}
+.topic-info{flex:1;min-width:0}.topic-info strong{display:block;font-size:15px;line-height:1.35}.topic-info small{font-size:12px;color:#69777e}.topic-progress{height:6px;margin-top:8px;background:#e5eaed;border-radius:99px;overflow:hidden}.topic-progress-fill{display:block;height:100%;background:#247858;border-radius:inherit;transition:width .2s ease}
+.phase{background:#f4f6f7;border:1px solid #e0e5e8;border-radius:10px;padding:12px 14px;color:#4a5962;font-size:13px;line-height:1.5}
+.topic-locked{background:#f0f2f3;border-color:#e0e4e7;box-shadow:none}
+.topic-locked .topic-index{background:#e3e7e9;color:#677780}
+.topic-locked .topic-info strong{color:#78858c}
+.topic-locked .topic-info small{color:#7b878d}
+.topic-lock{min-height:36px;min-width:112px;padding:7px 10px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;background:#e2e6e8!important;color:#66757c!important;border:1px solid #d6dce0;font-size:12px;font-weight:650;white-space:nowrap;cursor:not-allowed}
+
+
+/* Cabecera con logotipo horizontal ECO · Coca-Cola · La Costa. */
+header.eco-brand{background:#000;padding:12px 18px;text-align:center;border:0}
+header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:auto;margin:0 auto;object-fit:contain}
+@media(max-width:520px){header.eco-brand{padding:10px 12px}header.eco-brand img{width:min(100%,520px)}}
+
+
+/* Acciones principales: dimensiones y alineación coherentes. */
+.top.top-portal{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
+.top.top-portal>div:first-child{min-width:0;flex:1 1 190px}
+.nav-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;flex:0 0 auto}
+.top .nav-actions a,.top .nav-actions button{
+ display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+ min-width:78px;min-height:38px;height:auto;padding:9px 14px;margin:0;
+ background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);
+ border-radius:9px;text-decoration:none;white-space:nowrap;
+ font:700 12px/1.2 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;
+ cursor:pointer;box-shadow:none;transition:background .15s ease,border-color .15s ease;
+}
+.top .nav-actions a:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.7)}
+.top .nav-actions button{background:#984a32;border-color:#984a32}
+.top .nav-actions button:hover{background:#853e29;border-color:#853e29}
+.top .nav-actions a:focus-visible,.top .nav-actions button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:600px){
+ .top.top-portal{align-items:flex-start;gap:12px}
+ .top .nav-actions{width:100%;justify-content:flex-start;gap:10px}
+ .top .nav-actions a,.top .nav-actions button{flex:1 1 125px}
+}
+
+@media(max-width:480px){.topic{padding:11px}.topic-index{flex-basis:36px;height:36px}.topic-info strong{font-size:14px}}
+[hidden]{display:none!important}.topic-info,h2,.card{overflow-wrap:anywhere}.topic .course-action{flex-shrink:0}.back{color:#415969;background:transparent;padding:0}.answer{display:flex;align-items:center;gap:10px;font-weight:400;margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.answer:has(:checked){background:#eef4f7;border-color:var(--blue)}.answer input{width:20px;min-height:20px;flex:none;accent-color:var(--accent)}.error{color:#992d1a}.good{color:#176446}button:disabled{opacity:.65;cursor:wait}
+@media(max-width:550px){.topic{flex-wrap:wrap}.topic-info{min-width:calc(100% - 52px)}.topic .course-action{width:100%}}
+</style>
+</head>
+<body>
+<header class="eco-brand"><img src="./Instructor_Virtual_ECO_logo_transparente.webp" alt="Embotelladora de Colima, Coca-Cola y Cervecería de la Costa" width="780" height="120" decoding="async"></header>
+<div class="top top-portal">
+  <div><small>UNIVERSIDAD ECO</small><h1>Mis Cursos</h1></div>
+  <nav class="nav-actions" aria-label="Navegación del alumno"><a href="./index.html">Inicio</a><button id="logout" hidden type="button">Cerrar sesión</button></nav>
+</div>
+<main><div id="msg" class="phase" role="status" hidden></div><div id="app"></div></main>
+<script>
+(()=>{
+'use strict';
+const API='https://script.google.com/macros/s/AKfycbzt_YXOngltBij7uipZ_hrwyIwg1S1CLVB6ULbwzlj7fxd9pYRnuvS5i62WDBPrLKrYQQ/exec', $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key='mc.session',ck='mc.course';
+let token=sessionStorage.getItem(key)||'', course, busy=false;
+function message(t='',bad=false){$('msg').hidden=!t;$('msg').textContent=t;$('msg').className=bad?'phase error':'phase'}
+function show(html){$('app').innerHTML=html;$('logout').hidden=!token;window.scrollTo(0,0)}
+function poll(id){
+ return new Promise((resolve,reject)=>{
+  const name='MC_'+id,script=document.createElement('script');
+  const finish=data=>{clearTimeout(timer);delete window[name];script.remove();resolve(data)};
+  const timer=setTimeout(()=>finish(null),15000);
+  window[name]=finish;script.onerror=()=>finish(null);
+  script.onload=()=>{if(window[name])finish(null)};
+  script.referrerPolicy='no-referrer';
+  script.src=API+'?vista=mc_result&id='+id+'&_='+Date.now();
+  document.head.append(script);
+ });
+}
+async function request(action,p={}){
+ const id=Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
+ await fetch(API,{method:'POST',mode:'no-cors',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({portal:'mc',id,action,token,p}),signal:AbortSignal.timeout(60000)});
+ for(let i=0;i<3;i++){
+  const r=await poll(id);
+  if(!r)continue;
+  if(r.ok)return r.data;
+  if(/ingresa nuevamente|sesión terminó|inactiva/i.test(r.error)){clear();login()}
+  throw Error(r.error);
+ }
+ if(action==='login'&&!$('legacy')){
+  const a=document.createElement('a');a.id='legacy';a.className='button secondary wide';a.href=API+'?alumno=1';a.textContent='Acceso anterior durante la actualización';$('access').append(a);
+ }
+ throw Error('No se recibió respuesta de Mis Cursos. Vuelve a intentarlo.');
+}
+async function run(fn){
+ if(busy)return;
+ busy=true;message('Consultando Mis Cursos…');$('app').inert=true;$('logout').disabled=true;
+ try{await fn();message()}catch(e){message(e.message,true);window.scrollTo(0,0)}
+ finally{busy=false;$('app').inert=false;$('logout').disabled=false}
+}
+function clear(){
+ token='';course=null;sessionStorage.removeItem(key);sessionStorage.removeItem(ck);
+ Object.keys(sessionStorage).filter(k=>k.startsWith('uni.mc.')).forEach(k=>sessionStorage.removeItem(k));
+}
+function login(){
+ show('<section class="card login"><h2>Ingresa a Mis Cursos</h2><p class="muted">Escribe tu número de nómina para consultar los cursos que te asignó Recursos Humanos.</p><form id="access"><label for="nomina">Número de nómina</label><input id="nomina" required maxlength="25" autocomplete="off" placeholder="Ej. 12345"><button class="wide">Ingresar</button></form></section>');
+ $('access').onsubmit=e=>{e.preventDefault();run(async()=>{
+  const r=await request('login',{nomina:$('nomina').value.trim()});
+  token=r.token;sessionStorage.setItem(key,token);await list();
+ })};
+}
+const btn=(text,act,id='',cls='course-action')=>'<button type="button" class="'+cls+'" data-act="'+act+'" data-id="'+esc(id)+'">'+esc(text)+'</button>';
+const card=(i,title,detail,action,extra='')=>'<article class="topic"><span class="topic-index">'+String(i+1).padStart(2,'0')+'</span><div class="topic-info"><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small>'+extra+'</div>'+action+'</article>';
+async function list(){
+ sessionStorage.removeItem(ck);course=null;
+ show('<section class="intro"><h2>Cursos asignados</h2>'+btn('Actualizar','list')+'</section>');
+ const r=await request('studentList');
+ show('<section class="intro"><h2>Cursos asignados</h2><p class="muted">'+esc(r.nombre)+'</p></section><section class="list">'+(r.cursos.map((c,i)=>card(i,c.titulo,c.descripcion,btn('Entrar al curso','course',c.id))).join('')||'<div class="phase">Todavía no tienes cursos publicados.</div>')+'</section>');
+}
+async function open(id){
+ const c=await request('course',{curso:id});course=c;sessionStorage.setItem(ck,id);
+ const videos=c.videos.map((v,i)=>{
+  const pct=v.completo?100:Math.min(99,Math.round(v.avance*100));
+  const u=new URL(v.aula);
+  if(u.origin!==location.origin||u.pathname!==new URL('./aula-eco.html',location.href).pathname)throw Error('Dirección del aula inválida.');
+  const ticket=new URLSearchParams(u.hash.slice(1)).get('pase');
+  if(!ticket||u.searchParams.get('tema')!=='MC-'+v.id)throw Error('Pase de aula inválido.');
+  sessionStorage.setItem('uni.mc.MC-'+v.id,ticket);
+  return card(i,v.titulo,v.completo?'Completado':pct+' % de avance','<a class="button course-action" href="./aula-eco.html?tema=MC-'+encodeURIComponent(v.id)+'">'+(v.completo?'Consultar':pct?'Continuar':'Entrar al aula')+'</a>','<div class="topic-progress"><span class="topic-progress-fill" style="width:'+pct+'%"></span></div>');
+ }).join('');
+ const exams=c.examenes.map((e,i)=>{
+  const missing=c.videos.filter(v=>e.videos.includes(v.id)&&!v.completo).map(v=>v.titulo);
+  const detail=!e.disponible?'Pendiente · '+missing.join(', '):'Calificación mínima · '+e.minimo+'/100';
+  const action=e.disponible&&e.puedeResponder?btn('Presentar','exam',e.id):'<span class="course-action topic-lock">'+(e.disponible?'Presentado':'Bloqueado')+'</span>';
+  return card(i,e.titulo,detail,action,e.intentos.map((a,n)=>'<div>'+btn('Intento '+(n+1)+' · '+a.calificacion+'/100','review',a.id,'back')+'</div>').join(''));
+ }).join('');
+ show(btn('← Mis cursos','list','','back')+'<section class="intro"><h2>'+esc(c.titulo)+'</h2><p class="muted">'+esc(c.descripcion)+'</p></section><h3>Videos</h3><section class="list">'+videos+'</section><h3>Evaluaciones</h3><section class="list">'+exams+'</section>');
+}
+const back=()=>btn('← Volver al curso','course',course.id,'back');
+async function exam(id){
+ const qs=await request('examView',{curso:course.id,examen:id}),solicitud=crypto.randomUUID();
+ show(back()+'<h2>'+esc(course.examenes.find(x=>x.id===id).titulo)+'</h2><form id="exam">'+qs.map((q,i)=>'<section class="card"><strong>'+(i+1)+'. '+esc(q.texto)+'</strong>'+q.opciones.map((o,j)=>'<label class="answer"><input required type="radio" name="q'+i+'" value="'+j+'">'+esc(o)+'</label>').join('')+'</section>').join('')+'<button class="wide">Enviar examen</button></form>');
+ $('exam').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);run(async()=>{
+  const r=await request('submit',{curso:course.id,examen:id,solicitud,respuestas:qs.map((_,i)=>Number(f.get('q'+i)))});
+  show(back()+'<p>Examen registrado.</p>'+btn('Ver resultado','review',r.id));await review(r.id);
+ })};
+}
+async function review(id){
+ const r=await request('review',{id});
+ show(back()+'<h2>Resultado · '+r.calificacion+'/100</h2><p>'+(r.calificacion>=r.minimo?'Aprobado':'No aprobado')+'</p>'+r.preguntas.map((q,i)=>'<section class="card"><strong>'+esc(q.texto)+'</strong><p>Tu respuesta · '+esc(q.opciones[r.respuestas[i]])+'</p><p class="good">Respuesta correcta · '+esc(q.opciones[q.correcta])+'</p></section>').join(''));
+}
+$('app').onclick=e=>{const b=e.target.closest('[data-act]');if(b)run(()=>({list,course:open,exam,review})[b.dataset.act](b.dataset.id))};
+$('logout').onclick=()=>run(async()=>{try{await request('logout')}finally{clear();login()}});
+function start(){
+ const id=sessionStorage.getItem(ck);
+ if(!token)return login();
+ if(!id)return run(list);
+ show(btn('← Mis cursos','list','','back'));run(()=>open(id));
+}
+window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+start();
+})();
+
+</script></body></html>
