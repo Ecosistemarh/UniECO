@@ -56,7 +56,6 @@ header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:au
 
 @media(max-width:480px){.topic{padding:11px}.topic-index{flex-basis:36px;height:36px}.topic-info strong{font-size:14px}}
 [hidden]{display:none!important}.topic-info,h2,.card{overflow-wrap:anywhere}.topic .course-action{flex-shrink:0}.back{color:#415969;background:transparent;padding:0}.answer{display:flex;align-items:center;gap:10px;font-weight:400;margin:8px 0;padding:12px;border:1px solid var(--line);border-radius:10px;cursor:pointer}.answer:has(:checked){background:#eef4f7;border-color:var(--blue)}.answer input{width:20px;min-height:20px;flex:none;accent-color:var(--accent)}.error{color:#992d1a}.good{color:#176446}button:disabled{opacity:.65;cursor:wait}
-@media(max-width:550px){.topic{flex-wrap:wrap}.topic-info{min-width:calc(100% - 52px)}.topic .course-action{width:100%}}
 </style>
 </head>
 <body>
@@ -125,7 +124,7 @@ async function list(){
  sessionStorage.removeItem(ck);course=null;
  show('<section class="intro"><h2>Cursos asignados</h2>'+btn('Actualizar','list')+'</section>');
  const r=await request('studentList');
- show('<section class="intro"><h2>Cursos asignados</h2><p class="muted">'+esc(r.nombre)+'</p></section><section class="list">'+(r.cursos.map((c,i)=>card(i,c.titulo,c.descripcion,btn('Entrar al curso','course',c.id))).join('')||'<div class="phase">Todavía no tienes cursos publicados.</div>')+'</section>');
+ show('<section class="list" aria-label="Cursos asignados">'+(r.cursos.map(c=>'<article class="topic"><div class="topic-info"><strong>'+esc(c.titulo)+'</strong></div>'+btn('Entrar','course',c.id,'button course-action')+'</article>').join('')||'<div class="phase">Todavía no tienes cursos publicados.</div>')+'</section>');
 }
 async function open(id){
  const c=await request('course',{curso:id});course=c;sessionStorage.setItem(ck,id);
@@ -136,15 +135,15 @@ async function open(id){
   const ticket=new URLSearchParams(u.hash.slice(1)).get('pase');
   if(!ticket||u.searchParams.get('tema')!=='MC-'+v.id)throw Error('Pase de aula inválido.');
   sessionStorage.setItem('uni.mc.MC-'+v.id,ticket);
-  return card(i,v.titulo,v.completo?'Completado':pct+' % de avance','<a class="button course-action" href="./aula-eco.html?tema=MC-'+encodeURIComponent(v.id)+'">'+(v.completo?'Consultar':pct?'Continuar':'Entrar al aula')+'</a>','<div class="topic-progress"><span class="topic-progress-fill" style="width:'+pct+'%"></span></div>');
+  return card(i,v.titulo,v.completo?'Concluido · Video: 100%':'Avance del video: '+pct+'%','<a class="button course-action" href="./aula-eco.html?tema=MC-'+encodeURIComponent(v.id)+'">'+(v.completo?'Consultar':'Entrar al aula')+'</a>','<div class="topic-progress" role="progressbar" aria-label="Avance del video" aria-valuenow="'+pct+'"><span class="topic-progress-fill" style="width:'+pct+'%"></span></div>');
  }).join('');
  const exams=c.examenes.map((e,i)=>{
-  const missing=c.videos.filter(v=>e.videos.includes(v.id)&&!v.completo).map(v=>v.titulo);
-  const detail=!e.disponible?'Pendiente · '+missing.join(', '):'Calificación mínima · '+e.minimo+'/100';
-  const action=e.disponible&&e.puedeResponder?btn('Presentar','exam',e.id):'<span class="course-action topic-lock">'+(e.disponible?'Presentado':'Bloqueado')+'</span>';
-  return card(i,e.titulo,detail,action,e.intentos.map((a,n)=>'<div>'+btn('Intento '+(n+1)+' · '+a.calificacion+'/100','review',a.id,'back')+'</div>').join(''));
+  const detail=!e.disponible?'Completa los videos requeridos':e.puedeResponder?'Evaluación disponible':'Evaluación registrada';
+  const action=e.disponible&&e.puedeResponder?btn('Realizar evaluación','exam',e.id,'button course-action'):'<span class="course-action topic-lock">'+(e.disponible?'Presentado':'🔒 Bloqueado')+'</span>';
+  const row=card(c.videos.length+i,e.titulo,detail,action,e.intentos.map((a,n)=>'<div>'+btn('Intento '+(n+1)+' · '+a.calificacion+'/100','review',a.id,'back')+'</div>').join(''));
+  return e.disponible?row:row.replace('class="topic"','class="topic topic-locked"');
  }).join('');
- show(btn('← Mis cursos','list','','back')+'<section class="intro"><h2>'+esc(c.titulo)+'</h2><p class="muted">'+esc(c.descripcion)+'</p></section><h3>Videos</h3><section class="list">'+videos+'</section><h3>Evaluaciones</h3><section class="list">'+exams+'</section>');
+ show(btn('← Mis cursos','list','','back')+'<section class="intro"><h2>'+esc(c.titulo)+'</h2></section><section class="list" aria-label="Videos y examen">'+videos+exams+'</section>');
 }
 const back=()=>btn('← Volver al curso','course',course.id,'back');
 async function exam(id){
