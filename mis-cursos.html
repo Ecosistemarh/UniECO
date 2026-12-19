@@ -131,9 +131,12 @@ async function list(inscrito=false){
  const available=(r.otros||[]).filter(c=>!seen.has(c.id));
  show((inscrito===true?'<div class="phase" role="status">Inscripción confirmada. El curso ya aparece en Mis cursos.</div>':'')+
   '<section class="list" aria-label="Mis cursos">'+(assigned.map(c=>studentCourseRow(c,'Entrar','course')).join('')||'<div class="phase">Todavía no tienes cursos publicados.</div>')+'</section>'+
-  '<section class="intro"><h2>Otros cursos</h2></section><section class="list" aria-label="Otros cursos">'+
+  '<section class="intro"><h2 id="otros-cursos" tabindex="-1">Otros cursos</h2></section><section class="list" aria-label="Otros cursos">'+
   (available.map(c=>studentCourseRow(c,'Inscribirme','enroll')).join('')||'<div class="phase">No hay otros cursos disponibles por ahora.</div>')+
   assigned.map(assignedCatalogRow).join('')+'</section>');
+ if(inscrito!==true&&location.hash==='#otros-cursos'){
+  const title=$('otros-cursos');title.focus({preventScroll:true});title.scrollIntoView({block:'start'});
+ }
 }
 async function enroll(id){
  const r=await request('enroll',{curso:id});
@@ -192,7 +195,7 @@ $('logout').onclick=()=>run(async()=>{try{await request('logout')}finally{clear(
 function start(){
  const id=sessionStorage.getItem(ck);
  if(!token)return login();
- if(!id)return run(list);
+ if(!id||location.hash==='#otros-cursos')return run(list);
  show(btn('← Mis cursos','list','','back'));run(()=>open(id));
 }
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
