@@ -286,7 +286,48 @@ $('lessonMute').addEventListener('click',()=>{if(!lessonReady)return;const muted
 function lessonTime(){try{return Math.max(0,Number(lessonPlayer?.getCurrentTime())||0);}catch(_){return 0;}}
 function lessonClock(t){const n=Math.max(0,Math.floor(Number(t)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
 function showLessonProgress(){if(MENTORIA||!lessonView)return;let message=lessonEnded?'Clase finalizada. Elige cómo continuar.':lessonError||(!lessonReady?'Mentori · Preparando video':lessonBlocked?'Pulsa el video para continuar.':'Mentori · '+lessonClock(lessonTime())+' / '+lessonClock(lessonPlayer?.getDuration()));if($('lessonProgress').textContent!==message)$('lessonProgress').textContent=message;}
-function loadLesson(){if(lessonLoadStarted)return;lessonLoadStarted=true;const boot=()=>{if(lessonPlayer)return;lessonPlayer=new YT.Player('lessonPlayer',{videoId:LESSON_VIDEO,playerVars:{controls:0,disablekb:1,playsinline:1,rel:0,fs:0,origin:location.origin},events:{onReady:e=>{lessonReady=true;lessonError='';if(!micPrepared()&&!rt&&micPermission!=='checking')classAudioMode('playback');if(lessonVolumeSetting!==null||lessonMuted)setLessonSound(e.target);e.target.getIframe().setAttribute('title','Clase de Mentori');const saved=UE.load();if(!saved.completedVideo&&saved.seconds>0)e.target.seekTo(saved.seconds,true);showLessonView();showLessonProgress();},onStateChange:e=>{lessonPlaying=e.data===1;if(lessonPlaying){if(!lessonView){e.target.pauseVideo();return;}if(lessonEnded)status('Clase de Mentori.');lessonHasPlayed=true;lessonEnded=false;lessonBlocked=false;}if(e.data===0&&lessonView&&lessonHasPlayed){lessonEnded=true;UE.save({completedVideo:true,seconds:lessonTime(),duration:Number(lessonPlayer.getDuration())||0});status('Clase finalizada. Elige cómo continuar.');}showLessonView();showLessonProgress();},onAutoplayBlocked:()=>{lessonPlaying=false;lessonBlocked=true;showLessonView();showLessonProgress();},onError:e=>{lessonReady=false;lessonError='YouTube no permite reproducir este video aquí (código '+e.data+').';showLessonView();showLessonProgress();}}});};if(window.YT?.Player)boot();else{window.onYouTubeIframeAPIReady=boot;const script=document.createElement('script');script.src='https://www.youtube.com/iframe_api';script.onerror=()=>{lessonError='No se pudo cargar YouTube. Recarga la página.';showLessonView();showLessonProgress();};document.head.append(script);}lessonTick=setInterval(()=>{showLessonProgress();if(lessonReady&&lessonPlaying&&!lessonEnded&&!UE.load().completedVideo){const d=Number(lessonPlayer.getDuration())||0;if(d)UE.save({seconds:lessonTime(),duration:d});}},1000);}
+// Arranque de video v1: adelantar la API sin abrir audio ni reproducir.
+let lessonApiTask=null;
+function prepareLessonApi(){
+ if(window.YT?.Player)return Promise.resolve();
+ if(lessonApiTask)return lessonApiTask;
+ lessonApiTask=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  const previous=window.onYouTubeIframeAPIReady;
+  window.onYouTubeIframeAPIReady=()=>{
+   if(window.onYouTubeIframeAPIReady!==previous)window.onYouTubeIframeAPIReady=previous;
+   resolve();
+   if(typeof previous==='function')previous();
+  };
+  script.src='https://www.youtube.com/iframe_api';
+  script.onerror=()=>{
+   window.onYouTubeIframeAPIReady=previous;
+   script.remove();
+   reject(Error('No se pudo cargar YouTube.'));
+  };
+  document.head.append(script);
+ }).catch(error=>{lessonApiTask=null;throw error;});
+ return lessonApiTask;
+}
+async function prepareEntryMicForLesson(){
+ let timer;
+ try{
+  const state=await Promise.race([
+   Promise.resolve(navigator.permissions?.query?.({name:'microphone'})).then(result=>result?.state),
+   new Promise(resolve=>{timer=setTimeout(resolve,250);})
+  ]);
+  if(!micPageActive)return false;
+  if(state==='granted'||state==='denied'){
+   micPermission=state==='granted'?'granted':'unavailable';
+   micStatus(state==='granted'?'Micrófono autorizado. Mantén presionado para preguntar.':'Puedes ver la clase. Pulsa Habilitar micrófono para intentar autorizar la consulta.');
+   update();
+   return state==='granted';
+  }
+ }catch(_){/* En navegadores sin consulta fiable, mantener el flujo compatible. */}
+ finally{clearTimeout(timer);}
+ return authorizeEntryMic();
+}
+function loadLesson(){if(lessonLoadStarted)return;lessonLoadStarted=true;const boot=()=>{if(lessonPlayer)return;lessonPlayer=new YT.Player('lessonPlayer',{videoId:LESSON_VIDEO,playerVars:{controls:0,disablekb:1,playsinline:1,rel:0,fs:0,origin:location.origin},events:{onReady:e=>{lessonReady=true;lessonError='';if(!micPrepared()&&!rt&&micPermission!=='checking')classAudioMode('playback');if(lessonVolumeSetting!==null||lessonMuted)setLessonSound(e.target);e.target.getIframe().setAttribute('title','Clase de Mentori');const saved=UE.load();if(!saved.completedVideo&&saved.seconds>0)e.target.seekTo(saved.seconds,true);showLessonView();showLessonProgress();},onStateChange:e=>{lessonPlaying=e.data===1;if(lessonPlaying){if(!lessonView){e.target.pauseVideo();return;}if(lessonEnded)status('Clase de Mentori.');lessonHasPlayed=true;lessonEnded=false;lessonBlocked=false;}if(e.data===0&&lessonView&&lessonHasPlayed){lessonEnded=true;UE.save({completedVideo:true,seconds:lessonTime(),duration:Number(lessonPlayer.getDuration())||0});status('Clase finalizada. Elige cómo continuar.');}showLessonView();showLessonProgress();},onAutoplayBlocked:()=>{lessonPlaying=false;lessonBlocked=true;showLessonView();showLessonProgress();},onError:e=>{lessonReady=false;lessonError='YouTube no permite reproducir este video aquí (código '+e.data+').';showLessonView();showLessonProgress();}}});};void prepareLessonApi().then(()=>{if(micPageActive)boot();}).catch(()=>{if(!micPageActive)return;lessonLoadStarted=false;lessonError='No se pudo cargar YouTube. Recarga la página.';showLessonView();showLessonProgress();});lessonTick=setInterval(()=>{showLessonProgress();if(lessonReady&&lessonPlaying&&!lessonEnded&&!UE.load().completedVideo){const d=Number(lessonPlayer.getDuration())||0;if(d)UE.save({seconds:lessonTime(),duration:d});}},1000);}
 function finishMenuAvailable(){return !MENTORIA&&!rt&&lessonView&&lessonEnded;}
 function finishMenuBusy(){return !!rt||aiBusy||reading;}
 $('lessonTalk').onclick=()=>{if(!finishMenuAvailable()||finishMenuBusy()||rtRemaining()<=0)return;prepareAudioFromGesture();rtStart(false);};
@@ -864,7 +905,10 @@ if(MENTORIA)status('MentorIA · Consulta las dudas de tu puesto.');else if(lesso
 update();
 iaStatus('Consulta al Instructor Virtual de Mentoring por voz.');$('question').disabled=true;$('question').placeholder='Consulta por micrófono';$('question').hidden=true;$('ask').hidden=true;
 rtSetup();
-// No iniciar YouTube mientras se solicita autorización: detener la pista y restaurar playback primero.
-await authorizeEntryMic();
-if(micPageActive){if(!lessonEnded&&LESSON_VIDEO)loadLesson();else showLessonProgress();}
+const hasYoutubeLesson=Boolean(!MENTORIA&&!lessonEnded&&LESSON_VIDEO);
+// Descargar el código de YouTube durante la comprobación del permiso.
+// Crear el reproductor solo después de devolver a Safari a modo reproducción.
+if(hasYoutubeLesson)void prepareLessonApi().catch(()=>{});
+await (hasYoutubeLesson?prepareEntryMicForLesson():authorizeEntryMic());
+if(micPageActive){if(hasYoutubeLesson)loadLesson();else showLessonProgress();}
 </script></body></html>
