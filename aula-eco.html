@@ -521,26 +521,41 @@ function authorizeEntryMic(){
 $('micPermissionRetry').onclick=()=>{if(!rt&&!lessonPlaying)void authorizeEntryMic();else if(!rt){micStatus('Pausa el video antes de habilitar el micrófono.');}};
 // Único motor de voz conversacional: Realtime Mini + LiveAvatar LITE.
 const micButton=$('mic');
-let rtHeldPointer=null,rtHeldKey=null,rtWindowMouse=false;
+let rtHeldPointer=null,rtHeldKey=null,rtWindowMouse=false,rtMouseFromPointer=false,rtMouseFocusTimer=null;
 micButton.style.touchAction='none';
 micButton.addEventListener('pointerdown',e=>{
  if(e.button!==0||e.isPrimary===false||micButton.disabled||rtHeldPointer!==null||rtHeldKey!==null)return;
- e.preventDefault();rtHeldPointer=e.pointerId;rtWindowMouse=awsAula&&e.pointerType==='mouse';
- if(!rtWindowMouse)try{micButton.setPointerCapture(e.pointerId);}catch(_){}
+ if(awsAula){rtMouseFromPointer=e.pointerType==='mouse';if(rtMouseFromPointer)return;}
+ e.preventDefault();rtHeldPointer=e.pointerId;try{micButton.setPointerCapture(e.pointerId);}catch(_){}
  rtPress();
 });
-window.addEventListener('pointerup',e=>{if(rtHeldPointer===e.pointerId){rtHeldPointer=null;rtWindowMouse=false;rtRelease();}});
-function cancelHeldPointer(e){if(rtHeldPointer===e.pointerId){rtHeldPointer=null;rtWindowMouse=false;rtRelease(true);}}
+window.addEventListener('pointerup',e=>{if(!rtWindowMouse&&rtHeldPointer===e.pointerId){rtHeldPointer=null;rtRelease();}});
+function cancelHeldPointer(e){if(!rtWindowMouse&&rtHeldPointer===e.pointerId){rtHeldPointer=null;rtRelease(true);}}
 if(awsAula){
- window.addEventListener('mouseup',e=>{if(rtWindowMouse&&rtHeldPointer!==null&&e.button===0){rtHeldPointer=null;rtWindowMouse=false;rtRelease();}});
- window.addEventListener('pointermove',e=>{if(rtWindowMouse&&rtHeldPointer===e.pointerId&&(e.buttons&1)===0)cancelHeldPointer(e);});
- window.addEventListener('pointerout',e=>{if(rtWindowMouse&&!e.relatedTarget)cancelHeldPointer(e);});
+ const stopMouse=cancelled=>{
+  if(!rtWindowMouse)return;
+  clearTimeout(rtMouseFocusTimer);rtMouseFocusTimer=null;
+  rtWindowMouse=false;rtHeldPointer=null;rtRelease(cancelled);
+ };
+ micButton.addEventListener('mousedown',e=>{
+  if(!rtMouseFromPointer||e.button!==0||micButton.disabled||rtHeldPointer!==null||rtHeldKey!==null)return;
+  rtMouseFromPointer=false;e.preventDefault();rtWindowMouse=true;rtHeldPointer=-1;
+  rtPress();
+  if(!rt?.q?.held)stopMouse(true);
+ });
+ window.addEventListener('mouseup',e=>{if(e.button===0)stopMouse(false);},true);
+ document.documentElement.addEventListener('mouseleave',()=>stopMouse(true));
+ window.addEventListener('blur',()=>{
+  if(!rtWindowMouse)return;
+  clearTimeout(rtMouseFocusTimer);
+  rtMouseFocusTimer=setTimeout(()=>{if(document.hidden||!document.hasFocus())stopMouse(true);},120);
+ });
 }
-window.addEventListener('pointercancel',cancelHeldPointer);micButton.addEventListener('lostpointercapture',e=>{if(!rtWindowMouse)cancelHeldPointer(e);});
+window.addEventListener('pointercancel',cancelHeldPointer);micButton.addEventListener('lostpointercapture',cancelHeldPointer);
 micButton.addEventListener('contextmenu',e=>e.preventDefault());
 micButton.addEventListener('keydown',e=>{if(e.key!==' '&&e.key!=='Enter')return;e.preventDefault();if(e.repeat||micButton.disabled||rtHeldKey!==null||rtHeldPointer!==null)return;rtHeldKey=e.key;rtPress();});
 window.addEventListener('keyup',e=>{if(rtHeldKey===e.key){e.preventDefault();rtHeldKey=null;rtRelease();}});
-window.addEventListener('blur',()=>{if(rt){rtHeldPointer=null;rtHeldKey=null;rtWindowMouse=false;rtRelease(true);}});
+window.addEventListener('blur',()=>{if(rt&&!rtWindowMouse){rtHeldPointer=null;rtHeldKey=null;rtRelease(true);}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(rt)rtFinish(rt,'Conversación finalizada al ocultar el aula.',false);if(!entryAuthorizationTask)releasePreparedMic();update();}});
 window.addEventListener('pageshow',e=>{micPageActive=true;if(!rt&&!entryAuthorizationTask)classAudioMode('playback');if(e.persisted&&!rt&&rtWarmState!=='ready')void rtCheckHealth();});
 if(!navigator.mediaDevices?.getUserMedia)micStatus('Este navegador no permite el micrófono. Puedes escribir tu pregunta.');
@@ -890,7 +905,7 @@ function rtGetGrant(){
 
 function rtFinish(x,message,resume=true,leaving=false){
  if(!x||x.ended)return;if(x.deadline)rtSaveUsed(RT_LIMIT_MS-Math.max(0,x.deadline-Date.now()),true);x.ended=true;miniCancelReturn(x);miniCloseAvatar(x);clearInterval(x.tick);clearTimeout(x.timeout);clearTimeout(x.connectTimeout);if(x.scrollFrame!=null){cancelAnimationFrame(x.scrollFrame);x.scrollFrame=null;const answers=$('answers');answers.scrollTop=answers.scrollHeight;}
- rtHeldPointer=null;rtHeldKey=null;if(x.q){x.q.held=false;miniStopCapture(x,x.q);x.q.chunks=[];}
+ rtHeldPointer=null;rtHeldKey=null;rtWindowMouse=false;clearTimeout(rtMouseFocusTimer);rtMouseFocusTimer=null;if(x.q){x.q.held=false;miniStopCapture(x,x.q);x.q.chunks=[];}
  rtStopMeter(x);
  // La sesión remota termina; liberar la captura física antes de reanudar el video.
  if(x.stream&&x.stream!==preparedMic){if(miniGraph?.stream===x.stream)miniCloseGraph();x.stream.getTracks().forEach(t=>t.stop());}
