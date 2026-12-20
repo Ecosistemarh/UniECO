@@ -154,10 +154,14 @@ html.unieco-lesson-mode .media-side>.voice-feedback{order:5;min-height:40px;disp
 </main>
 <script type="module">
 const temaId=new URLSearchParams(location.search).get('tema');
+const awsAula=new URLSearchParams(location.search).get('aws')==='1';
+const awsPortal='https://mis-cursos-aws.amplify.app';
+let awsVoiceTopic='',awsVolver=awsPortal+'/alumno/acceso';
 const mc=/^MC-[a-f0-9-]{36}$/i.test(temaId||'');
 let pase='',mcDrive=false,mcCola=Promise.resolve(),mcGuardado=false;
-const salida='./aula.html?modulo=mis-cursos';
+const salida=awsAula?awsVolver:'./aula.html?modulo=mis-cursos';
 function volverCurso(){
+ if(awsAula){location.replace(awsVolver);return;}
  if(sessionStorage.getItem('mc.session')){
   location.replace('./mis-cursos.html?v=082');return;
  }
@@ -167,14 +171,23 @@ function volverCurso(){
 if(mc){
  const key='uni.mc.'+temaId;
  pase=new URLSearchParams(location.hash.slice(1)).get('pase')||'';
- try{if(pase)sessionStorage.setItem(key,pase);else pase=sessionStorage.getItem(key)||'';}catch(_){}
+ if(!awsAula)try{if(pase)sessionStorage.setItem(key,pase);else pase=sessionStorage.getItem(key)||'';}catch(_){}
  history.replaceState(null,'',location.pathname+location.search);
- if(!/^[a-f0-9-]{72}$/i.test(pase)){location.replace(salida);throw Error('Abre la clase desde Mis Cursos.');}
+ if(!(awsAula?/^[A-Za-z0-9_-]{50,3900}$/:/^[a-f0-9-]{72}$/i).test(pase)){location.replace(salida);throw Error('Abre la clase desde Mis Cursos.');}
  document.getElementById('lessonProgress').textContent='Abriendo Mis Cursos…';
  document.querySelector('.lesson-loading-message').textContent='Preparando tu clase…';
 }
-function mcApi(op,data={}){
- return rtPost('/api/voice/authorize',pase,{...data,topic:temaId,op});
+async function mcApi(op,data={}){
+ if(!awsAula)return rtPost('/api/voice/authorize',pase,{...data,topic:temaId,op});
+ const r=await fetch(awsPortal+'/alumno/aula',{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+pase,'Content-Type':'application/json'},body:JSON.stringify({...data,op}),signal:AbortSignal.timeout(90000)});
+ const d=await r.json();
+ if(!r.ok)throw Error(d.error||'No se pudo conectar con Mis Cursos.');
+ if(op==='voice'){
+  if(!/^MC-[a-f0-9-]{36}$/i.test(d.topic||''))throw Error('No se confirmó el tema de la consulta.');
+  awsVoiceTopic=d.topic;
+ }
+ if(op==='open'&&typeof d.volver==='string'&&d.volver.startsWith(awsPortal+'/alumno/curso?c='))awsVolver=d.volver;
+ return d;
 }
 let mcTope=0,mcReloj=0;
 function mcControl(player,fin=false){
@@ -278,7 +291,7 @@ document.querySelector('.header-tools .tag').textContent=tema.titulo;
 const linkTemas=document.getElementById('linkTemas');
 if(mc){
  linkTemas.parentElement.style.setProperty('display','block','important');
- linkTemas.href=salida;linkTemas.textContent='← Volver a Mis Cursos';
+ linkTemas.href=awsAula?awsVolver:salida;linkTemas.textContent='← Volver a Mis Cursos';
  linkTemas.onclick=async e=>{
   e.preventDefault();
   if(lessonReady&&!mcDrive&&!mcGuardado){
@@ -905,8 +918,8 @@ async function miniConnect(x){
   const health=rtHealth||await readRtHealth();if(x.ended)return;rtHealth=health;
   if(!health?.configured||(!mc&&!health.courseContextReady)||health.classroomMotor!=='mini'||health.classroomModel!=='gpt-realtime-2.1-mini')throw Error('El servidor Mini todavía no está disponible. Recarga el aula.');
   const token=await rtGetGrant();if(mc)rtGrant=null;if(x.ended)return;
-  const ws=x.ws=new WebSocket(RT_BASE.replace(/^https:/,'wss:')+'/api/mini/socket');
-  ws.onopen=()=>{if(x.ended){ws.close();return;}ws.send(JSON.stringify({type:'auth',grant:token,topic:temaId,avatar:health.avatar===true&&health.avatarMode==='LITE'}));};
+  const ws=x.ws=new WebSocket(RT_BASE.replace(/^https:/,'wss:')+(awsAula?'/api/mini/mis-cursos':'/api/mini/socket'));
+  ws.onopen=()=>{if(x.ended){ws.close();return;}ws.send(JSON.stringify({type:'auth',grant:token,topic:awsAula?awsVoiceTopic:temaId,avatar:health.avatar===true&&health.avatarMode==='LITE'}));};
   ws.onerror=()=>{if(!x.ended)rtFinish(x,'No se pudo conectar con el instructor.');};
   ws.onclose=()=>{if(!x.ended)rtFinish(x,'La conexión del instructor terminó.');};
   ws.onmessage=event=>{
