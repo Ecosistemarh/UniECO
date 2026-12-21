@@ -190,6 +190,7 @@ async function mcApi(op,data={}){
  return d;
 }
 let mcTope=0,mcReloj=0;
+let mcSaliendo=false;
 function mcControl(player,fin=false){
  if(!mc||mcDrive||mcGuardado)return true;
  const ahora=performance.now(),t=fin?Number(player.getDuration()):Number(player.getCurrentTime());
@@ -292,7 +293,7 @@ const linkTemas=document.getElementById('linkTemas');
 if(mc){
  linkTemas.parentElement.style.setProperty('display','block','important');
  linkTemas.href=awsAula?awsVolver:salida;linkTemas.textContent='← Volver a Mis Cursos';
- linkTemas.onclick=async e=>{
+ linkTemas.onclick=awsAula?salirAulaAws:async e=>{
   e.preventDefault();
   if(lessonReady&&!mcDrive&&!mcGuardado){
    lessonPlayer.pauseVideo();
@@ -302,6 +303,30 @@ if(mc){
   }
   volverCurso();
  };
+ async function salirAulaAws(e){
+  e.preventDefault();
+  if(mcSaliendo)return;
+  mcSaliendo=true;
+  try{
+   if(lessonReady&&!mcDrive&&!mcGuardado){
+    const volverTexto=linkTemas.textContent,retomar=lessonPlaying;
+    lessonPlayer.pauseVideo();
+    linkTemas.textContent='Guardando avance…';
+    try{
+     await mcAvance({seconds:lessonTime(),duration:lessonPlayer.getDuration()});
+    }catch(error){
+     const msg=String(error?.message||'').replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,180);
+     const detalle=msg&&msg!=='No se pudo guardar el avance.'?'\n\n'+msg:'';
+     if(!confirm('No se pudo guardar el último avance.'+detalle+'\n\n¿Salir de todos modos?')){
+      linkTemas.textContent=volverTexto;
+      if(retomar)lessonPlayer.playVideo();
+      return;
+     }
+    }
+   }
+   volverCurso();
+  }finally{mcSaliendo=false;}
+ }
 }
 const adicionales=[['Manual',tema.manualUrl],['Presentación',tema.slidesUrl]].filter(([_,url])=>/^https:\/\//i.test(String(url||'')));
 if(adicionales.length&&linkTemas){
@@ -412,7 +437,7 @@ async function prepareEntryMicForLesson(){
  finally{clearTimeout(timer);}
  return authorizeEntryMic();
 }
-function loadLesson(){if(mcDrive||lessonLoadStarted)return;lessonLoadStarted=true;const boot=()=>{if(lessonPlayer)return;lessonPlayer=new YT.Player('lessonPlayer',{videoId:LESSON_VIDEO,playerVars:{controls:0,disablekb:1,playsinline:1,rel:0,fs:0,origin:location.origin},events:{onReady:e=>{lessonReady=true;lessonError='';if(!micPrepared()&&!rt&&micPermission!=='checking')classAudioMode('playback');if(lessonVolumeSetting!==null||lessonMuted)setLessonSound(e.target);e.target.getIframe().setAttribute('title',tema.titulo);const saved=UE.load();if(!saved.completedVideo&&saved.seconds>0&&(!mc||saved.seconds<saved.duration-1))e.target.seekTo(saved.seconds,true);showLessonView();showLessonProgress();},onStateChange:e=>{if(mc&&e.data===1&&!lessonPlaying)mcReloj=performance.now();if(mc&&[0,1,2].includes(e.data)&&!mcControl(e.target,e.data===0))return;if(mc&&lessonPlaying&&e.data===2&&!mcGuardado)void mcAvance({seconds:lessonTime(),duration:e.target.getDuration()}).catch(()=>{});lessonPlaying=e.data===1;if(lessonPlaying){if(mc&&!mcGuardado){ultimoEnvio=Date.now();void mcAvance({seconds:lessonTime(),duration:e.target.getDuration()}).catch(()=>{});}if(!lessonView){e.target.pauseVideo();return;}if(lessonEnded)status(tema.titulo);lessonHasPlayed=true;lessonEnded=false;lessonBlocked=false;}if(e.data===0&&lessonView&&lessonHasPlayed){lessonEnded=true;UE.save({completedVideo:true,seconds:lessonTime(),duration:Number(lessonPlayer.getDuration())||0});status('Clase finalizada. Elige cómo continuar.');}showLessonView();showLessonProgress();},onAutoplayBlocked:()=>{lessonPlaying=false;lessonBlocked=true;showLessonView();showLessonProgress();},onError:e=>{lessonReady=false;lessonError='YouTube no permite reproducir este video aquí (código '+e.data+').';showLessonView();showLessonProgress();}}});};void prepareLessonApi().then(()=>{if(micPageActive)boot();}).catch(()=>{if(!micPageActive)return;lessonLoadStarted=false;lessonError='No se pudo cargar YouTube. Recarga la página.';showLessonView();showLessonProgress();});lessonTick=setInterval(()=>{showLessonProgress();if(lessonReady&&lessonPlaying&&!lessonEnded&&!UE.load().completedVideo){const d=Number(lessonPlayer.getDuration())||0;if(d&&mcControl(lessonPlayer))UE.save({seconds:lessonTime(),duration:d});}},1000);}
+function loadLesson(){if(mcDrive||lessonLoadStarted)return;lessonLoadStarted=true;const boot=()=>{if(lessonPlayer)return;lessonPlayer=new YT.Player('lessonPlayer',{videoId:LESSON_VIDEO,playerVars:{controls:0,disablekb:1,playsinline:1,rel:0,fs:0,origin:location.origin},events:{onReady:e=>{lessonReady=true;lessonError='';if(!micPrepared()&&!rt&&micPermission!=='checking')classAudioMode('playback');if(lessonVolumeSetting!==null||lessonMuted)setLessonSound(e.target);e.target.getIframe().setAttribute('title',tema.titulo);const saved=UE.load();if(!saved.completedVideo&&saved.seconds>0&&(!mc||saved.seconds<saved.duration-1))e.target.seekTo(saved.seconds,true);showLessonView();showLessonProgress();},onStateChange:e=>{if(awsAula&&e.data===3&&lessonPlaying&&!mcGuardado)mcControl(e.target);if(mc&&e.data===1&&!lessonPlaying)mcReloj=performance.now();if(mc&&[0,1,2].includes(e.data)&&!mcControl(e.target,e.data===0))return;if(mc&&lessonPlaying&&e.data===2&&!mcGuardado)void mcAvance({seconds:lessonTime(),duration:e.target.getDuration()}).catch(()=>{});lessonPlaying=e.data===1;if(lessonPlaying){if(mc&&!mcGuardado){ultimoEnvio=Date.now();void mcAvance({seconds:lessonTime(),duration:e.target.getDuration()}).catch(()=>{});}if(!lessonView){e.target.pauseVideo();return;}if(lessonEnded)status(tema.titulo);lessonHasPlayed=true;lessonEnded=false;lessonBlocked=false;}if(e.data===0&&lessonView&&lessonHasPlayed){lessonEnded=true;UE.save({completedVideo:true,seconds:lessonTime(),duration:Number(lessonPlayer.getDuration())||0});status('Clase finalizada. Elige cómo continuar.');}showLessonView();showLessonProgress();},onAutoplayBlocked:()=>{lessonPlaying=false;lessonBlocked=true;showLessonView();showLessonProgress();},onError:e=>{lessonReady=false;lessonError='YouTube no permite reproducir este video aquí (código '+e.data+').';showLessonView();showLessonProgress();}}});};void prepareLessonApi().then(()=>{if(micPageActive)boot();}).catch(()=>{if(!micPageActive)return;lessonLoadStarted=false;lessonError='No se pudo cargar YouTube. Recarga la página.';showLessonView();showLessonProgress();});lessonTick=setInterval(()=>{showLessonProgress();if(lessonReady&&lessonPlaying&&!lessonEnded&&!UE.load().completedVideo){const d=Number(lessonPlayer.getDuration())||0;if(d&&mcControl(lessonPlayer))UE.save({seconds:lessonTime(),duration:d});}},1000);}
 function finishMenuAvailable(){return !rt&&lessonView&&lessonEnded;}
 function finishMenuBusy(){return !!rt||aiBusy||reading;}
 $('lessonTalk').onclick=()=>{if(!finishMenuAvailable()||finishMenuBusy()||rtRemaining()<=0)return;prepareAudioFromGesture();rtStart(false);};
