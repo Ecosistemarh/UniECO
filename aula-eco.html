@@ -156,12 +156,15 @@ html.unieco-lesson-mode .media-side>.voice-feedback{order:5;min-height:40px;disp
 const temaId=new URLSearchParams(location.search).get('tema');
 const awsAula=new URLSearchParams(location.search).get('aws')==='1';
 const awsPortal='https://mis-cursos-aws.amplify.app';
-let awsVoiceTopic='',awsVolver=awsPortal+'/alumno/acceso';
+let awsVoiceTopic='',awsVolver='';
 const mc=/^MC-[a-f0-9-]{36}$/i.test(temaId||'');
 let pase='',mcDrive=false,mcCola=Promise.resolve(),mcGuardado=false;
-const salida=awsAula?awsVolver:'./aula.html?modulo=mis-cursos';
+const salida=awsAula?awsPortal+'/alumno/acceso':'./aula.html?modulo=mis-cursos';
 function volverCurso(){
- if(awsAula){location.replace(awsVolver);return;}
+ if(awsAula){
+  if(!awsVolver){status('No se encontró el enlace del curso. Vuelve a la pestaña de Mis Cursos.',true);return;}
+  location.assign(awsVolver);return;
+ }
  if(sessionStorage.getItem('mc.session')){
   location.replace('./mis-cursos.html?v=082');return;
  }
@@ -177,6 +180,12 @@ if(mc){
  document.getElementById('lessonProgress').textContent='Abriendo Mis Cursos…';
  document.querySelector('.lesson-loading-message').textContent='Preparando tu clase…';
 }
+function enlaceDelCurso(value){
+ const prefix=awsPortal+'/alumno/curso?c=';
+ if(typeof value!=='string'||!value.startsWith(prefix))return '';
+ const course=value.slice(prefix.length);
+ return /^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(course)&&!/\s/.test(course)?prefix+course:'';
+}
 async function mcApi(op,data={}){
  if(!awsAula)return rtPost('/api/voice/authorize',pase,{...data,topic:temaId,op});
  const r=await fetch(awsPortal+'/alumno/aula',{method:'POST',mode:'cors',credentials:'omit',cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+pase,'Content-Type':'application/json'},body:JSON.stringify({...data,op}),signal:AbortSignal.timeout(90000)});
@@ -186,7 +195,10 @@ async function mcApi(op,data={}){
   if(!/^MC-[a-f0-9-]{36}$/i.test(d.topic||''))throw Error('No se confirmó el tema de la consulta.');
   awsVoiceTopic=d.topic;
  }
- if(op==='open'&&typeof d.volver==='string'&&d.volver.startsWith(awsPortal+'/alumno/curso?c='))awsVolver=d.volver;
+ if(op==='open'){
+  awsVolver=enlaceDelCurso(d.volver);
+  if(!awsVolver)throw Error('No se pudo preparar el regreso a tu curso. Abre el video desde Mis Cursos.');
+ }
  return d;
 }
 let mcTope=0,mcReloj=0;
@@ -292,7 +304,7 @@ document.querySelector('.header-tools .tag').textContent=tema.titulo;
 const linkTemas=document.getElementById('linkTemas');
 if(mc){
  linkTemas.parentElement.style.setProperty('display','block','important');
- linkTemas.href=awsAula?awsVolver:salida;linkTemas.textContent='← Volver a Mis Cursos';
+ linkTemas.href=awsAula?awsVolver:salida;linkTemas.textContent=awsAula?'← Volver al curso':'← Volver a Mis Cursos';
  linkTemas.onclick=awsAula?salirAulaAws:async e=>{
   e.preventDefault();
   if(lessonReady&&!mcDrive&&!mcGuardado){
@@ -1037,7 +1049,12 @@ window.addEventListener('pagehide',()=>{
  if(gestureAudioContext){try{void gestureAudioContext.close().catch(()=>{});}catch(_){}gestureAudioContext=null;}
 });
 if(mc){
- $('lessonEvaluate').querySelector('small').textContent='Regresa a Mis Cursos para consultar tus exámenes.';
+ $('lessonEvaluate').querySelector('small').textContent=awsAula?'Sigue con el próximo video o examen.':'Regresa a Mis Cursos para consultar tus exámenes.';
+ if(awsAula){
+  $('lessonEvaluate').childNodes.forEach(n=>{if(n.nodeType===3&&n.textContent.includes('Terminar tema'))n.textContent='Volver al curso';});
+  $('lessonEvaluate').setAttribute('aria-label','Volver al curso');
+  $('lessonTalk').childNodes.forEach(n=>{if(n.nodeType===3&&n.textContent.includes('Dialogar con tu instructor'))n.textContent='Hablar con la instructora';});
+ }
  if(mcDrive){
   const frame=document.createElement('iframe');frame.id='lessonPlayer';frame.title=tema.titulo;frame.src=tema.videoUrl;frame.allowFullscreen=true;
   $('lessonPlayer').replaceWith(frame);
