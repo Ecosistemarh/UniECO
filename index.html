@@ -99,8 +99,8 @@ header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:au
 "use strict";
 const entry=document.getElementById('entry'),access=document.getElementById('access');
 document.getElementById('openInduction').addEventListener('click',()=>location.assign('https://mis-cursos-aws.amplify.app/alumno/acceso'));
-document.getElementById('openMisCursos').addEventListener('click',()=>location.assign('https://mis-cursos-aws.amplify.app/alumno/acceso'));
-document.getElementById('openOtrosCursos').addEventListener('click',()=>location.assign('https://mis-cursos-aws.amplify.app/alumno/acceso'));
+document.getElementById('openMisCursos').addEventListener('click',()=>location.assign('https://mis-cursos-aws.amplify.app/alumno/acceso?vista=mis'));
+document.getElementById('openOtrosCursos').addEventListener('click',()=>location.assign('https://mis-cursos-aws.amplify.app/alumno/acceso?vista=otros'));
 document.getElementById('openMentori').addEventListener('click',()=>{
  location.assign("./mentori.html");
 });
