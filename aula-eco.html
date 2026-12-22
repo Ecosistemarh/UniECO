@@ -144,6 +144,21 @@ html.unieco-lesson-mode .media-side>.voice-feedback{order:5;min-height:40px;disp
 #voiceOverlay[data-realtime="true"]{z-index:4}
 #voiceOverlay[data-realtime="true"] .voice-wave{opacity:1}
 #rtClock{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+/* Modo de consulta de Sofía: sin video ni avance, activado exclusivamente por el pase del servidor. */
+html.unieco-consulta{background:#edf1f4}
+html.unieco-consulta main{max-width:none;padding:8px clamp(10px,2vw,24px) 14px}
+html.unieco-consulta .workspace{display:flex;flex-direction:column;gap:12px}
+html.unieco-consulta .media-side{width:100%;border:0;padding:0}
+html.unieco-consulta .media-side>.video.lesson-frame{width:100%;height:clamp(260px,70svh,960px);min-height:0;max-height:none;aspect-ratio:auto;background:#151a1f}
+html.unieco-consulta .lesson-loading{gap:10px;font-size:clamp(15px,2.5vw,22px)}
+html.unieco-consulta #miniAvatarBubble[data-full="true"] #miniAvatarVideo{object-fit:contain;object-position:center}
+html.unieco-consulta #lessonVolumeControls,html.unieco-consulta #lessonPlayer,html.unieco-consulta #lessonFinish{display:none!important}
+html.unieco-consulta #lessonProgress{display:none}
+html.unieco-consulta #lessonControls{min-height:24px;height:24px;text-align:center}
+html.unieco-consulta #lessonCallSlot{height:76px}
+html.unieco-consulta .chat-side .history{height:clamp(130px,22svh,250px);min-height:130px;max-height:none;flex:none}
+html.unieco-consulta #voiceOverlay[data-realtime="true"]{max-width:95%}
+@media(max-width:720px){html.unieco-consulta .media-side>.video.lesson-frame{height:clamp(245px,61svh,720px)}}
 </style></head><body><main><header><div class="brand-heading"><img class="brand-logo" src="Instructor_Virtual_ECO_logo_transparente.webp" width="220" height="34" alt="Embotelladora de Colima · Coca-Cola · Cervecería de la Costa"><h1>Universidad ECO</h1></div><div class="header-tools"><div class="tag">Bienvenida a ECO</div><button id="settings" class="secondary" type="button" aria-label="Diagnóstico y configuración" title="Diagnóstico y configuración" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 2-.7 2.4-2 .9-2.3-1L2.3 9l1.7 1.8v2.4L2.3 15 5 19.7l2.3-1 2 .9.7 2.4h4l.7-2.4 2-.9 2.3 1 2.7-4.7-1.7-1.8v-2.4L21.7 9 19 4.3l-2.3 1-2-.9L14 2z"/></svg></button></div></header>
 <p><a href="./induccion.html" id="linkTemas" style="color:#415969;font-weight:700">← Temas de Inducción ECO</a></p><style>#settings,#tools{display:none!important}</style><section class="panel"><div class="workspace">
 <div class="media-side"><div class="video lesson-frame" id="mediaFrame"><div id="lessonPlayer" hidden></div><div id="lessonLoading" class="lesson-loading" role="status" aria-live="polite"><span class="lesson-loading-spinner" aria-hidden="true"></span><span class="lesson-loading-message">Preparando video de Inducción ECO…</span></div><section id="lessonFinish" class="lesson-finish" aria-labelledby="finishTitle" hidden><div class="finish-content"><svg class="finish-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg><h2 id="finishTitle">¡Has finalizado la clase!</h2><p>¿Qué deseas hacer ahora?</p><div class="finish-options"><button id="lessonTalk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a7 7 0 0 1-7 7H8l-5 3 1-6a7 7 0 0 1 6-11h4a7 7 0 0 1 7 7Z"/><path d="M8 10h8m-8 4h5"/></svg>Dialogar con tu instructor<small>Resuelve tus dudas.</small></button><button id="lessonEvaluate" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 13l3 3 5-6"/></svg>Realizar evaluación<small>Pon a prueba tus conocimientos.</small></button></div><button id="lessonReplay" class="finish-replay" type="button">↻ Volver a ver la clase</button></div></section><div id="miniAvatarBubble" hidden><video id="miniAvatarVideo" playsinline autoplay muted aria-label="Instructora virtual ECO"></video></div><audio id="miniAvatarAudio" autoplay playsinline hidden></audio><div id="voiceOverlay" class="voice-overlay" data-state="starting" hidden><div class="voice-wave" id="voiceWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong id="voiceOverlayTitle" role="status" aria-live="polite">Preparando micrófono…</strong><small id="voiceOverlayHint">Mantén presionado</small><span id="rtClock" role="timer" aria-live="off" hidden>05:00</span></div></div>
@@ -160,7 +175,7 @@ const temaId=new URLSearchParams(location.search).get('tema');
 const awsAula=new URLSearchParams(location.search).get('aws')==='1';
 if(awsAula)document.documentElement.classList.add('unieco-aws');
 const awsPortal='https://mis-cursos-aws.amplify.app';
-let awsVoiceTopic='',awsVolver='';
+let awsVoiceTopic='',awsVolver='',consultaSofia=false;
 const mc=/^MC-[a-f0-9-]{36}$/i.test(temaId||'');
 let pase='',mcDrive=false,mcCola=Promise.resolve(),mcGuardado=false;
 const salida=awsAula?awsPortal+'/alumno/acceso':'./aula.html?modulo=mis-cursos';
@@ -222,6 +237,7 @@ function mcControl(player,fin=false){
  return true;
 }
 function mcAvance(p){
+ if(consultaSofia)return Promise.resolve({completado:false});
  if(mcDrive||mcGuardado||!p.duration)return Promise.resolve({completado:mcGuardado});
  mcCola=mcCola.catch(()=>{}).then(async()=>{
   if(mcGuardado)return {completado:true};
@@ -267,11 +283,18 @@ let tema,progresoInicial={};
 try{
  if(mc){
   const d=await mcApi('open');
+  if(awsAula&&d.consulta===true){
+   consultaSofia=true;document.documentElement.classList.add('unieco-consulta');
+   tema={titulo:d.titulo,videoUrl:'',hasMaterial:d.hasMaterial===true};
+   mcGuardado=true;mcDrive=false;
+   document.querySelector('.brand-heading h1').textContent='Consulta con Sofía';
+  }else{
   mcDrive=d.fuente.tipo==='drive';
   if(!(mcDrive?/^[\w-]{10,}$/:/^[\w-]{11}$/).test(d.fuente.id))throw Error('Video inválido.');
   tema={titulo:d.titulo,videoUrl:mcDrive?'https://drive.google.com/file/d/'+d.fuente.id+'/preview':'https://youtu.be/'+d.fuente.id,hasMaterial:d.hasMaterial};
   progresoInicial[temaId]=d.progress;
   mcGuardado=d.progress.completed;mcTope=Number(d.progress.watched??d.progress.seconds)||0;
+  }
  }else{
  const [detalle,datos]=await Promise.all([UNE.request('tema',{idTema:temaId}),UNE.request('portal')]);
  const paso=UNE.courseSequence(datos.portal,datos.progreso||{}).find(p=>p.tema.id===temaId);
@@ -370,6 +393,14 @@ let lessonView=true,lessonEnded=UE.load().completedVideo,lessonHasPlayed=false,l
 function showLessonView(){
  document.documentElement.classList.add('unieco-lesson-mode');
  const frame=$('mediaFrame'),pending=$('lessonLoading');
+ if(consultaSofia){
+  frame.classList.remove('lesson-view');$('lessonPlayer').hidden=true;$('lessonFinish').hidden=true;$('lessonVolumeControls').hidden=true;
+  pending.hidden=!!rt?.avatarVideoTrack&&!rt?.avatarFallback;
+  setTextIfChanged(pending.querySelector('.lesson-loading-message'),rt?(rt.avatarFallback?'Sofía · Consulta por voz':'Conectando con Sofía…'):'Sofía · Mantén presionado el micrófono para conversar');
+  pending.querySelector('.lesson-loading-spinner').hidden=!rt||rt.avatarFallback===true;
+  $('lessonReturn').hidden=!rt;$('lessonReturn').textContent='Terminar conversación';$('lessonReturn').disabled=false;
+  return;
+ }
  pending.hidden=mcDrive||!lessonView||lessonEnded||lessonReady;
  setTextIfChanged(pending.querySelector('.lesson-loading-message'),lessonError||(mc?'Preparando tu video…':'Preparando video de Inducción ECO…'));
  pending.querySelector('.lesson-loading-spinner').hidden=!!lessonError;
@@ -411,7 +442,7 @@ $('lessonMute').addEventListener('click',()=>{if(!lessonReady)return;const muted
 
 function lessonTime(){try{return Math.max(0,Number(lessonPlayer?.getCurrentTime())||0);}catch(_){return 0;}}
 function lessonClock(t){const n=Math.max(0,Math.floor(Number(t)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0');}
-function showLessonProgress(){if(!lessonView)return;let message=mcDrive?'Drive · Avance sujeto a validación manual':lessonEnded?'Clase finalizada. Elige cómo continuar.':lessonError||(!lessonReady?(mc?'Mis Cursos · Preparando video':'Inducción · Preparando video'):lessonBlocked?'Pulsa el video para continuar.':(mc?'Mis Cursos · ':'Inducción · ')+lessonClock(lessonTime())+' / '+lessonClock(lessonPlayer?.getDuration()));if($('lessonProgress').textContent!==message)$('lessonProgress').textContent=message;}
+function showLessonProgress(){if(consultaSofia||!lessonView)return;let message=mcDrive?'Drive · Avance sujeto a validación manual':lessonEnded?'Clase finalizada. Elige cómo continuar.':lessonError||(!lessonReady?(mc?'Mis Cursos · Preparando video':'Inducción · Preparando video'):lessonBlocked?'Pulsa el video para continuar.':(mc?'Mis Cursos · ':'Inducción · ')+lessonClock(lessonTime())+' / '+lessonClock(lessonPlayer?.getDuration()));if($('lessonProgress').textContent!==message)$('lessonProgress').textContent=message;}
 // Arranque de video v1: adelantar la API sin abrir audio ni reproducir.
 let lessonApiTask=null;
 function prepareLessonApi(){
@@ -454,7 +485,7 @@ async function prepareEntryMicForLesson(){
  return authorizeEntryMic();
 }
 function loadLesson(){if(mcDrive||lessonLoadStarted)return;lessonLoadStarted=true;const boot=()=>{if(lessonPlayer)return;lessonPlayer=new YT.Player('lessonPlayer',{videoId:LESSON_VIDEO,playerVars:{controls:0,disablekb:1,playsinline:1,rel:0,fs:0,origin:location.origin},events:{onReady:e=>{lessonReady=true;lessonError='';if(!micPrepared()&&!rt&&micPermission!=='checking')classAudioMode('playback');if(lessonVolumeSetting!==null||lessonMuted)setLessonSound(e.target);e.target.getIframe().setAttribute('title',tema.titulo);const saved=UE.load();if(!saved.completedVideo&&saved.seconds>0&&(!mc||saved.seconds<saved.duration-1))e.target.seekTo(saved.seconds,true);showLessonView();showLessonProgress();},onStateChange:e=>{if(awsAula&&e.data===3&&lessonPlaying&&!mcGuardado)mcControl(e.target);if(mc&&e.data===1&&!lessonPlaying)mcReloj=performance.now();if(mc&&[0,1,2].includes(e.data)&&!mcControl(e.target,e.data===0))return;if(mc&&lessonPlaying&&e.data===2&&!mcGuardado)void mcAvance({seconds:lessonTime(),duration:e.target.getDuration()}).catch(()=>{});lessonPlaying=e.data===1;if(lessonPlaying){if(mc&&!mcGuardado){ultimoEnvio=Date.now();void mcAvance({seconds:lessonTime(),duration:e.target.getDuration()}).catch(()=>{});}if(!lessonView){e.target.pauseVideo();return;}if(lessonEnded)status(tema.titulo);lessonHasPlayed=true;lessonEnded=false;lessonBlocked=false;}if(e.data===0&&lessonView&&lessonHasPlayed){lessonEnded=true;UE.save({completedVideo:true,seconds:lessonTime(),duration:Number(lessonPlayer.getDuration())||0});status('Clase finalizada. Elige cómo continuar.');}showLessonView();showLessonProgress();},onAutoplayBlocked:()=>{lessonPlaying=false;lessonBlocked=true;showLessonView();showLessonProgress();},onError:e=>{lessonReady=false;lessonError='YouTube no permite reproducir este video aquí (código '+e.data+').';showLessonView();showLessonProgress();}}});};void prepareLessonApi().then(()=>{if(micPageActive)boot();}).catch(()=>{if(!micPageActive)return;lessonLoadStarted=false;lessonError='No se pudo cargar YouTube. Recarga la página.';showLessonView();showLessonProgress();});lessonTick=setInterval(()=>{showLessonProgress();if(lessonReady&&lessonPlaying&&!lessonEnded&&!UE.load().completedVideo){const d=Number(lessonPlayer.getDuration())||0;if(d&&mcControl(lessonPlayer))UE.save({seconds:lessonTime(),duration:d});}},1000);}
-function finishMenuAvailable(){return !rt&&lessonView&&lessonEnded;}
+function finishMenuAvailable(){return !consultaSofia&&!rt&&lessonView&&lessonEnded;}
 function finishMenuBusy(){return !!rt||aiBusy||reading;}
 $('lessonTalk').onclick=()=>{if(!finishMenuAvailable()||finishMenuBusy()||rtRemaining()<=0)return;prepareAudioFromGesture();rtStart(false);};
 $('lessonEvaluate').querySelector('small').textContent=tema.evaluacion&&!tema.yaRespondio&&tema.preguntas?.length?'Pon a prueba tus conocimientos.':'Regresa al listado de temas.';
@@ -711,6 +742,7 @@ function miniReady(x,message='Mantén presionado para preguntar.'){
 }
 function miniCancelReturn(x){if(x?.returnTimer!=null){clearTimeout(x.returnTimer);x.returnTimer=null;}}
 function miniScheduleReturn(x){
+ if(consultaSofia){miniCancelReturn(x);micStatus('Mantén presionado para hacer otra pregunta.');update();return;}
  if(rt!==x||x.ended||x.q||x.sources.size)return;
  miniCancelReturn(x);
  x.returnTimer=setTimeout(()=>{x.returnTimer=null;if(rt===x&&!x.ended&&!x.q&&!x.sources.size)rtFinish(x,lessonEnded?'Consulta finalizada. Elige cómo continuar.':'Consulta finalizada. Continuando la clase.');},2000);
@@ -1070,11 +1102,11 @@ if(mc){
   lessonEnded=false;
  }
 }
-if(lessonEnded)status('Clase finalizada. Elige cómo continuar.');
+if(consultaSofia)status('Consulta con Sofía. Mantén presionado el micrófono para hablar.');else if(lessonEnded)status('Clase finalizada. Elige cómo continuar.');
 update();
 iaStatus('Instructor de '+tema.titulo+' disponible por voz y texto.');
 rtSetup();
-const hasYoutubeLesson=Boolean(!mcDrive&&!lessonEnded&&LESSON_VIDEO);
+const hasYoutubeLesson=Boolean(!consultaSofia&&!mcDrive&&!lessonEnded&&LESSON_VIDEO);
 // Descargar el código de YouTube durante la comprobación del permiso.
 // Crear el reproductor solo después de devolver a Safari a modo reproducción.
 if(hasYoutubeLesson)void prepareLessonApi().catch(()=>{});
