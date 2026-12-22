@@ -49,6 +49,8 @@ html.unieco-aws #miniAvatarBubble:not([data-full="true"]){width:clamp(90px,34%,2
 #rtBudget{font-size:12px;color:#5b6069;font-variant-numeric:tabular-nums;font-weight:600}
 #rtBudget[data-empty="true"]{color:#a51420}
 .media-side .video #miniAvatarBubble #miniAvatarVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 32%;border-radius:50%;z-index:0;pointer-events:none}
+/* El nuevo retrato vertical debe conservar el encuadre, sin recortar cabello ni frente. */
+html.unieco-aws .media-side .video #miniAvatarBubble:not([data-full="true"]) #miniAvatarVideo{object-fit:contain;object-position:center;padding:5% 0 0;border-radius:0}
 #voiceOverlay[data-realtime="true"]{inset:auto auto 8px 8px;width:max-content;max-width:calc(100% - 36% - 16px);max-height:calc(100% - 16px);overflow:hidden;background:rgba(30,32,34,.82);border-radius:10px;gap:2px;padding:7px 10px;text-align:left;align-items:flex-start;justify-content:end;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 #voiceOverlay[data-realtime="true"] strong{font-size:clamp(11px,1.6vw,15px)}
 #voiceOverlay[data-realtime="true"] small{font-size:clamp(10px,1.3vw,12px);line-height:1.25}
