@@ -173,6 +173,9 @@ html.unieco-consulta #lessonControls{min-height:24px;height:24px;text-align:cent
 html.unieco-consulta #lessonCallSlot{height:76px}
 html.unieco-consulta .chat-side .history{height:clamp(130px,22svh,250px);min-height:130px;max-height:none;flex:none}
 html.unieco-consulta #voiceOverlay[data-realtime="true"]{max-width:95%}
+html.unieco-consulta #miniAvatarBubble[data-full="true"]{opacity:0;transition:opacity 160ms ease-out}
+html.unieco-consulta #miniAvatarBubble[data-full="true"][data-visible="true"]{opacity:1}
+@media(prefers-reduced-motion:reduce){html.unieco-consulta #miniAvatarBubble[data-full="true"]{transition:none}}
 #sofiaPoster,#sofiaStill{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;pointer-events:none}#sofiaPoster{z-index:0}#sofiaStill{z-index:2}
 html.unieco-consulta #lessonLoading{background:transparent;justify-content:flex-end;padding:16px;gap:6px}
 html.unieco-consulta #lessonLoading .lesson-loading-message{background:rgba(24,30,34,.78);border-radius:9px;padding:8px 14px}
@@ -416,7 +419,7 @@ function showLessonView(){
  const frame=$('mediaFrame'),pending=$('lessonLoading');
  if(consultaSofia){
   frame.classList.remove('lesson-view');$('lessonPlayer').hidden=true;$('lessonFinish').hidden=true;$('lessonVolumeControls').hidden=true;
-  pending.hidden=(!!rt?.avatarVideoTrack&&!rt?.avatarFallback)||!$('sofiaStill').hidden;
+  pending.hidden=(!!rt?.avatarMediaReady&&!rt?.avatarFallback)||!$('sofiaStill').hidden;
   setTextIfChanged(pending.querySelector('.lesson-loading-message'),rt?(rt.avatarFallback?'Sofía · Consulta por voz':'Conectando con Sofía…'):'Sofía · Mantén presionado el micrófono para conversar');
   pending.querySelector('.lesson-loading-spinner').hidden=!rt||rt.avatarFallback===true;
   $('lessonReturn').hidden=!rt;$('lessonReturn').textContent='Terminar conversación';$('lessonReturn').disabled=false;
@@ -703,7 +706,17 @@ function rtRender(){
  $('micPermissionRetry').hidden=!!x||micPermission!=='unavailable'||!navigator.mediaDevices?.getUserMedia;
  $('micPermissionRetry').disabled=!!x||aiBusy||reading;
  overlay.hidden=!x;overlay.dataset.realtime=String(!!x);$('rtClock').hidden=!x;
- const visible=!!x?.avatarVideoTrack&&!x?.avatarFallback&&!x?.ended&&(!consultaSofia||$('sofiaStill').hidden||x.avatarMediaReady);if(consultaSofia&&visible&&x.avatarMediaReady)$('sofiaStill').hidden=true;overlay.dataset.avatar=String(visible);$('miniAvatarBubble').dataset.full=String(!!x&&lessonEnded);$('miniAvatarBubble').hidden=!visible;
+ const hasTrack=!!x?.avatarVideoTrack&&!x?.avatarFallback&&!x?.ended;
+ const visible=hasTrack&&(!consultaSofia||x.avatarMediaReady);
+ const bubble=$('miniAvatarBubble');bubble.dataset.full=String(!!x&&lessonEnded);
+ // The remote video must decode even while transparent. Keep the prior frame behind
+ // it until both audio/video tracks are ready, then fade the new picture in.
+ bubble.hidden=!hasTrack;bubble.dataset.visible=String(visible);
+ if(consultaSofia&&x){
+  if(visible&&!x.avatarShown){x.avatarShown=true;clearTimeout(x.avatarFadeTimer);x.avatarFadeTimer=setTimeout(()=>{if(rt===x&&x.avatarShown&&x.avatarMediaReady&&!x.avatarFallback)$('sofiaStill').hidden=true;},180);}
+  else if(!visible&&x.avatarShown){x.avatarShown=false;clearTimeout(x.avatarFadeTimer);}
+ }
+ overlay.dataset.avatar=String(visible);
  if(x){
   overlay.dataset.state=listening?'listening':'starting';
   $('voiceOverlayTitle').textContent=listening?'Escuchando…':q?.held?'Preparando micrófono…':x.turn==='answer'?'Instructor respondiendo…':processing?(x.ready?'Procesando tu pregunta…':'Pregunta guardada. Conectando…'):x.returnTimer?'Consulta finalizada':'Instructor preparado';
@@ -898,7 +911,7 @@ function freezeSofia(){
  try{c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.hidden=false;}catch(_){}
 }
 function miniCloseAvatar(x){
- if(!x)return;x.avatarMediaReady=false;$('miniAvatarBubble').hidden=true;clearTimeout(x.avatarTimer);x.avatarTimer=null;
+ if(!x)return;x.avatarMediaReady=false;x.avatarShown=false;clearTimeout(x.avatarFadeTimer);x.avatarFadeTimer=null;$('miniAvatarBubble').dataset.visible='false';$('miniAvatarBubble').hidden=true;clearTimeout(x.avatarTimer);x.avatarTimer=null;
  const r=x.avatarRoom;x.avatarRoom=null;
  // Las pistas son remotas y las administra LiveKit; se libera srcObject sin detenerlas manualmente.
  x.avatarVideoTrack=null;x.avatarAudioTrack=null;
@@ -949,7 +962,7 @@ async function miniAvatarConnect(x,m){
    if(!isVideo&&!isAudio)return;
    if(isVideo&&x.avatarVideoTrack||isAudio&&x.avatarAudioTrack)return;
    const el=isVideo?v:a,reason=isVideo?'video':'audio';
-   if(isVideo){x.avatarVideoTrack=track;if(!consultaSofia||$('sofiaStill').hidden)$('miniAvatarBubble').hidden=false;v.defaultMuted=true;v.muted=true;}
+   if(isVideo){x.avatarVideoTrack=track;$('miniAvatarBubble').hidden=false;if(consultaSofia)$('miniAvatarBubble').dataset.visible='false';v.defaultMuted=true;v.muted=true;}
    else{x.avatarAudioTrack=track;a.hidden=false;a.muted=false;}
    let stage='native-track';
    try{
