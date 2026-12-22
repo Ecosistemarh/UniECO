@@ -152,7 +152,21 @@ html.unieco-consulta .media-side{width:100%;border:0;padding:0}
 html.unieco-consulta .media-side>.video.lesson-frame{width:100%;height:clamp(260px,70svh,960px);min-height:0;max-height:none;aspect-ratio:auto;background:#151a1f}
 html.unieco-consulta .lesson-loading{gap:10px;font-size:clamp(15px,2.5vw,22px)}
 html.unieco-consulta #miniAvatarBubble[data-full="true"] #miniAvatarVideo{object-fit:contain;object-position:center}
-@media (orientation:landscape){html.unieco-consulta .media-side .video #miniAvatarBubble[data-full="true"] #miniAvatarVideo{object-fit:cover!important;object-position:50% 0%!important;border-radius:0}}
+/* El proveedor ya entrega un primer plano más cerrado que el retrato. Reducimos
+   la capa animada al 72% (medido con ambas capturas) y conservamos el fondo fijo. */
+@media (orientation:landscape){
+ html.unieco-consulta .media-side .video #miniAvatarBubble[data-full="true"]{background:transparent!important}
+ html.unieco-consulta .media-side .video #miniAvatarBubble[data-full="true"] #miniAvatarVideo,
+ html.unieco-consulta .media-side .video #sofiaStill{
+  position:absolute!important;inset:0 auto auto 50%!important;width:72%!important;height:auto!important;
+  max-width:none!important;max-height:none!important;transform:translateX(-50%);
+  object-fit:contain!important;object-position:50% 0%!important;border-radius:0;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(to bottom,#000 0%,#000 90%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(to bottom,#000 0%,#000 90%,transparent);
+  mask-composite:intersect;
+ }
+}
 html.unieco-consulta #lessonVolumeControls,html.unieco-consulta #lessonPlayer,html.unieco-consulta #lessonFinish{display:none!important}
 html.unieco-consulta #lessonProgress{display:none}
 html.unieco-consulta #lessonControls{min-height:24px;height:24px;text-align:center}
@@ -163,7 +177,7 @@ html.unieco-consulta #voiceOverlay[data-realtime="true"]{max-width:95%}
 html.unieco-consulta #lessonLoading{background:transparent;justify-content:flex-end;padding:16px;gap:6px}
 html.unieco-consulta #lessonLoading .lesson-loading-message{background:rgba(24,30,34,.78);border-radius:9px;padding:8px 14px}
 
-@media(orientation:landscape){html.unieco-consulta #sofiaPoster,html.unieco-consulta #sofiaStill{object-fit:cover;object-position:50% 0%}}
+@media(orientation:landscape){html.unieco-consulta #sofiaPoster{object-fit:cover;object-position:50% 0%}}
 @media(max-width:720px){html.unieco-consulta .media-side>.video.lesson-frame{height:clamp(245px,61svh,720px)}}
 </style></head><body><main><header><div class="brand-heading"><img class="brand-logo" src="Instructor_Virtual_ECO_logo_transparente.webp" width="220" height="34" alt="Embotelladora de Colima · Coca-Cola · Cervecería de la Costa"><h1>Universidad ECO</h1></div><div class="header-tools"><div class="tag">Bienvenida a ECO</div><button id="settings" class="secondary" type="button" aria-label="Diagnóstico y configuración" title="Diagnóstico y configuración" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 2-.7 2.4-2 .9-2.3-1L2.3 9l1.7 1.8v2.4L2.3 15 5 19.7l2.3-1 2 .9.7 2.4h4l.7-2.4 2-.9 2.3 1 2.7-4.7-1.7-1.8v-2.4L21.7 9 19 4.3l-2.3 1-2-.9L14 2z"/></svg></button></div></header>
 <p><a href="./induccion.html" id="linkTemas" style="color:#415969;font-weight:700">← Temas de Inducción ECO</a></p><style>#settings,#tools{display:none!important}</style><section class="panel"><div class="workspace">
