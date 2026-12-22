@@ -159,10 +159,15 @@ html.unieco-consulta #lessonControls{min-height:24px;height:24px;text-align:cent
 html.unieco-consulta #lessonCallSlot{height:76px}
 html.unieco-consulta .chat-side .history{height:clamp(130px,22svh,250px);min-height:130px;max-height:none;flex:none}
 html.unieco-consulta #voiceOverlay[data-realtime="true"]{max-width:95%}
+#sofiaPoster,#sofiaStill{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;pointer-events:none}#sofiaPoster{z-index:0}#sofiaStill{z-index:2}
+html.unieco-consulta #lessonLoading{background:transparent;justify-content:flex-end;padding:16px;gap:6px}
+html.unieco-consulta #lessonLoading .lesson-loading-message{background:rgba(24,30,34,.78);border-radius:9px;padding:8px 14px}
+
+@media(orientation:landscape){html.unieco-consulta #sofiaPoster,html.unieco-consulta #sofiaStill{object-fit:cover;object-position:50% 0%}}
 @media(max-width:720px){html.unieco-consulta .media-side>.video.lesson-frame{height:clamp(245px,61svh,720px)}}
 </style></head><body><main><header><div class="brand-heading"><img class="brand-logo" src="Instructor_Virtual_ECO_logo_transparente.webp" width="220" height="34" alt="Embotelladora de Colima · Coca-Cola · Cervecería de la Costa"><h1>Universidad ECO</h1></div><div class="header-tools"><div class="tag">Bienvenida a ECO</div><button id="settings" class="secondary" type="button" aria-label="Diagnóstico y configuración" title="Diagnóstico y configuración" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 2-.7 2.4-2 .9-2.3-1L2.3 9l1.7 1.8v2.4L2.3 15 5 19.7l2.3-1 2 .9.7 2.4h4l.7-2.4 2-.9 2.3 1 2.7-4.7-1.7-1.8v-2.4L21.7 9 19 4.3l-2.3 1-2-.9L14 2z"/></svg></button></div></header>
 <p><a href="./induccion.html" id="linkTemas" style="color:#415969;font-weight:700">← Temas de Inducción ECO</a></p><style>#settings,#tools{display:none!important}</style><section class="panel"><div class="workspace">
-<div class="media-side"><div class="video lesson-frame" id="mediaFrame"><div id="lessonPlayer" hidden></div><div id="lessonLoading" class="lesson-loading" role="status" aria-live="polite"><span class="lesson-loading-spinner" aria-hidden="true"></span><span class="lesson-loading-message">Preparando video de Inducción ECO…</span></div><section id="lessonFinish" class="lesson-finish" aria-labelledby="finishTitle" hidden><div class="finish-content"><svg class="finish-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg><h2 id="finishTitle">¡Has finalizado la clase!</h2><p>¿Qué deseas hacer ahora?</p><div class="finish-options"><button id="lessonTalk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a7 7 0 0 1-7 7H8l-5 3 1-6a7 7 0 0 1 6-11h4a7 7 0 0 1 7 7Z"/><path d="M8 10h8m-8 4h5"/></svg>Dialogar con tu instructor<small>Resuelve tus dudas.</small></button><button id="lessonEvaluate" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 13l3 3 5-6"/></svg>Realizar evaluación<small>Pon a prueba tus conocimientos.</small></button></div><button id="lessonReplay" class="finish-replay" type="button">↻ Volver a ver la clase</button></div></section><div id="miniAvatarBubble" hidden><video id="miniAvatarVideo" playsinline autoplay muted aria-label="Instructora virtual ECO"></video></div><audio id="miniAvatarAudio" autoplay playsinline hidden></audio><div id="voiceOverlay" class="voice-overlay" data-state="starting" hidden><div class="voice-wave" id="voiceWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong id="voiceOverlayTitle" role="status" aria-live="polite">Preparando micrófono…</strong><small id="voiceOverlayHint">Mantén presionado</small><span id="rtClock" role="timer" aria-live="off" hidden>05:00</span></div></div>
+<div class="media-side"><div class="video lesson-frame" id="mediaFrame"><div id="lessonPlayer" hidden></div><img id="sofiaPoster" hidden alt="Sofía, instructora virtual de Universidad ECO"><div id="lessonLoading" class="lesson-loading" role="status" aria-live="polite"><span class="lesson-loading-spinner" aria-hidden="true"></span><span class="lesson-loading-message">Preparando video de Inducción ECO…</span></div><section id="lessonFinish" class="lesson-finish" aria-labelledby="finishTitle" hidden><div class="finish-content"><svg class="finish-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg><h2 id="finishTitle">¡Has finalizado la clase!</h2><p>¿Qué deseas hacer ahora?</p><div class="finish-options"><button id="lessonTalk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a7 7 0 0 1-7 7H8l-5 3 1-6a7 7 0 0 1 6-11h4a7 7 0 0 1 7 7Z"/><path d="M8 10h8m-8 4h5"/></svg>Dialogar con tu instructor<small>Resuelve tus dudas.</small></button><button id="lessonEvaluate" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 13l3 3 5-6"/></svg>Realizar evaluación<small>Pon a prueba tus conocimientos.</small></button></div><button id="lessonReplay" class="finish-replay" type="button">↻ Volver a ver la clase</button></div></section><canvas id="sofiaStill" hidden aria-label="Sofía en espera"></canvas><div id="miniAvatarBubble" hidden><video id="miniAvatarVideo" playsinline autoplay muted aria-label="Instructora virtual ECO"></video></div><audio id="miniAvatarAudio" autoplay playsinline hidden></audio><div id="voiceOverlay" class="voice-overlay" data-state="starting" hidden><div class="voice-wave" id="voiceWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong id="voiceOverlayTitle" role="status" aria-live="polite">Preparando micrófono…</strong><small id="voiceOverlayHint">Mantén presionado</small><span id="rtClock" role="timer" aria-live="off" hidden>05:00</span></div></div>
 
 <div id="lessonControls" class="lesson-controls"><span id="rtBudget" role="status">Instructor · 05:00 disponibles</span><span id="lessonProgress" class="lesson-progress" role="status">Inducción · Preparando video</span><div id="lessonVolumeControls" class="lesson-volume" hidden><button id="lessonMute" class="secondary" type="button" aria-label="Silenciar video" title="Silenciar video" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path id="lessonSoundWaves" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg></button><label id="lessonVolumeLabel" class="lesson-volume-slider"><span class="volume-caption">Volumen</span><input id="lessonVolume" type="range" min="0" max="100" step="1" value="100" aria-label="Volumen del video"><span id="lessonVolumeValue">100%</span></label><small id="lessonHardwareVolume" hidden>Volumen: botones o Centro de control</small></div></div><div id="lessonCallSlot" class="lesson-call-slot"><div class="call-controls"><div class="call-center"><button id="mic" class="connection" type="button" aria-label="Mantén presionado para hablar; suelta para enviar" aria-describedby="micHint" aria-pressed="false" title="Mantén presionado para hablar" data-state="idle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></button><span id="micHint" class="ptt-hint" role="status">Preparando instructor</span></div></div></div><button id="lessonReturn" type="button" class="secondary" hidden>Volver al video</button><div class="statusgroup" aria-live="polite"><p id="status">Preparado para iniciar.</p></div><div class="voice-feedback"><p id="micStatus" class="small statusline" role="status">Mantén presionado para hablar.</p><small style="font-size:10px;color:#747b83">Aula V0.7.10 · Realtime Mini + Avatar</small><button id="micPermissionRetry" class="secondary" type="button" hidden>Habilitar micrófono</button></div></div>
 <div class="chat-side"><h2>Conversación</h2><p id="iaStatus" class="small statusline" aria-live="polite">Mantén presionado el micrófono para consultar al instructor.</p>
@@ -286,6 +291,7 @@ try{
   const d=await mcApi('open');
   if(awsAula&&d.consulta===true){
    consultaSofia=true;document.documentElement.classList.add('unieco-consulta');
+   const poster=document.getElementById('sofiaPoster');poster.src='./sofia-consulta-poster.webp';poster.hidden=false;
    tema={titulo:d.titulo,videoUrl:'',hasMaterial:d.hasMaterial===true};
    mcGuardado=true;mcDrive=false;
    document.querySelector('.brand-heading h1').textContent='Consulta con Sofía';
@@ -396,7 +402,7 @@ function showLessonView(){
  const frame=$('mediaFrame'),pending=$('lessonLoading');
  if(consultaSofia){
   frame.classList.remove('lesson-view');$('lessonPlayer').hidden=true;$('lessonFinish').hidden=true;$('lessonVolumeControls').hidden=true;
-  pending.hidden=!!rt?.avatarVideoTrack&&!rt?.avatarFallback;
+  pending.hidden=(!!rt?.avatarVideoTrack&&!rt?.avatarFallback)||!$('sofiaStill').hidden;
   setTextIfChanged(pending.querySelector('.lesson-loading-message'),rt?(rt.avatarFallback?'Sofía · Consulta por voz':'Conectando con Sofía…'):'Sofía · Mantén presionado el micrófono para conversar');
   pending.querySelector('.lesson-loading-spinner').hidden=!rt||rt.avatarFallback===true;
   $('lessonReturn').hidden=!rt;$('lessonReturn').textContent='Terminar conversación';$('lessonReturn').disabled=false;
@@ -683,7 +689,7 @@ function rtRender(){
  $('micPermissionRetry').hidden=!!x||micPermission!=='unavailable'||!navigator.mediaDevices?.getUserMedia;
  $('micPermissionRetry').disabled=!!x||aiBusy||reading;
  overlay.hidden=!x;overlay.dataset.realtime=String(!!x);$('rtClock').hidden=!x;
- const visible=!!x?.avatarVideoTrack&&!x?.avatarFallback&&!x?.ended;overlay.dataset.avatar=String(visible);$('miniAvatarBubble').dataset.full=String(!!x&&lessonEnded);$('miniAvatarBubble').hidden=!visible;
+ const visible=!!x?.avatarVideoTrack&&!x?.avatarFallback&&!x?.ended&&(!consultaSofia||$('sofiaStill').hidden||x.avatarMediaReady);if(consultaSofia&&visible&&x.avatarMediaReady)$('sofiaStill').hidden=true;overlay.dataset.avatar=String(visible);$('miniAvatarBubble').dataset.full=String(!!x&&lessonEnded);$('miniAvatarBubble').hidden=!visible;
  if(x){
   overlay.dataset.state=listening?'listening':'starting';
   $('voiceOverlayTitle').textContent=listening?'Escuchando…':q?.held?'Preparando micrófono…':x.turn==='answer'?'Instructor respondiendo…':processing?(x.ready?'Procesando tu pregunta…':'Pregunta guardada. Conectando…'):x.returnTimer?'Consulta finalizada':'Instructor preparado';
@@ -871,6 +877,12 @@ function miniPrepareAvatarElements(){
 }
 function miniLoadLK(){if(!miniLKPromise)miniLKPromise=import('https://esm.sh/livekit-client@2.26.1?bundle').catch(e=>{miniLKPromise=null;throw e;});return miniLKPromise;}
 function miniAvatarSignal(x,type,reason){if(rt===x&&!x.ended&&x.ws?.readyState===WebSocket.OPEN)x.ws.send(JSON.stringify({type,...(reason?{reason}:{})}));}
+function freezeSofia(){
+ if(!consultaSofia)return;
+ const v=$('miniAvatarVideo'),c=$('sofiaStill');
+ if(v.readyState<2||!v.videoWidth||!v.videoHeight)return;
+ try{c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.hidden=false;}catch(_){}
+}
 function miniCloseAvatar(x){
  if(!x)return;x.avatarMediaReady=false;$('miniAvatarBubble').hidden=true;clearTimeout(x.avatarTimer);x.avatarTimer=null;
  const r=x.avatarRoom;x.avatarRoom=null;
@@ -914,16 +926,16 @@ async function miniAvatarConnect(x,m){
   miniPrepareAvatarElements();a.muted=false;
   let videoPlaying=false,audioPlaying=false,announced=false;
   const confirm=()=>{
-   if(rt!==x||x.ended||x.avatarFallback||announced||!videoPlaying||!audioPlaying)return;
+   if(rt!==x||x.ended||x.avatarFallback||x.avatarRoom!==room||announced||!videoPlaying||!audioPlaying)return;
    announced=true;clearTimeout(x.avatarTimer);x.avatarTimer=null;x.avatarMediaReady=true;x.avatarStage='media-ready';x.avatarDetail='';miniAvatarSignal(x,'avatar_media_ready');rtDiag(x);update();
   };
   const subscribed=async(track)=>{
-   if(!miniAvatarCurrent(x))return;
+   if(!miniAvatarCurrent(x)||x.avatarRoom!==room)return;
    const isVideo=track.kind===Track.Kind.Video,isAudio=track.kind===Track.Kind.Audio;
    if(!isVideo&&!isAudio)return;
    if(isVideo&&x.avatarVideoTrack||isAudio&&x.avatarAudioTrack)return;
    const el=isVideo?v:a,reason=isVideo?'video':'audio';
-   if(isVideo){x.avatarVideoTrack=track;$('miniAvatarBubble').hidden=false;v.defaultMuted=true;v.muted=true;}
+   if(isVideo){x.avatarVideoTrack=track;if(!consultaSofia||$('sofiaStill').hidden)$('miniAvatarBubble').hidden=false;v.defaultMuted=true;v.muted=true;}
    else{x.avatarAudioTrack=track;a.hidden=false;a.muted=false;}
    let stage='native-track';
    try{
@@ -934,11 +946,11 @@ async function miniAvatarConnect(x,m){
     el.srcObject=new MediaStream([native]);
     x.avatarStage=reason+'-track';x.avatarDetail='native-track '+native.readyState;rtDiag(x);
     stage='play';const playing=await miniAvatarPlay(x,el,isVideo);
-    if(!playing||!miniAvatarCurrent(x))return;
+    if(!playing||!miniAvatarCurrent(x)||x.avatarRoom!==room)return;
     if(isVideo)videoPlaying=true;else audioPlaying=true;
     confirm();
    }catch(e){
-    if(!miniAvatarCurrent(x))return;
+    if(!miniAvatarCurrent(x)||x.avatarRoom!==room)return;
     const detail=stage==='play'&&e?.name==='Error'&&/^(media-error-|no-frames|play[: -])/.test(String(e.message))?String(e.message).slice(0,110):miniAvatarError(e,el,stage);
     miniAvatarFailed(x,reason,detail);
    }
@@ -947,7 +959,7 @@ async function miniAvatarConnect(x,m){
   room.on(RoomEvent.TrackUnsubscribed,track=>{if(track===x.avatarAudioTrack||track===x.avatarVideoTrack)miniAvatarFailed(x,'disconnected');});
   room.on(RoomEvent.Disconnected,()=>{if(rt===x&&!x.ended&&!x.avatarFallback&&x.avatarRoom===room)miniAvatarFailed(x,'disconnected');});
   x.avatarStage='room-connecting';x.avatarDetail='';rtDiag(x);await room.connect(m.url,m.token,{autoSubscribe:true});
-  if(rt!==x||x.ended||x.avatarFallback){try{void room.disconnect();}catch(_){}return;}
+  if(rt!==x||x.ended||x.avatarFallback||x.avatarRoom!==room){try{void room.disconnect();}catch(_){}return;}
   // También cubrir las pistas que se suscribieron durante la conexión.
   for(const p of room.remoteParticipants.values())for(const pub of p.trackPublications.values())if(pub.track)void subscribed(pub.track);
  }catch(_){miniAvatarFailed(x,'room');}
@@ -984,7 +996,7 @@ function rtGetGrant(){
 
 
 function rtFinish(x,message,resume=true,leaving=false){
- if(!x||x.ended)return;if(x.deadline)rtSaveUsed(RT_LIMIT_MS-Math.max(0,x.deadline-Date.now()),true);x.ended=true;miniCancelReturn(x);miniCloseAvatar(x);clearInterval(x.tick);clearTimeout(x.timeout);clearTimeout(x.connectTimeout);if(x.scrollFrame!=null){cancelAnimationFrame(x.scrollFrame);x.scrollFrame=null;const answers=$('answers');answers.scrollTop=answers.scrollHeight;}
+ if(!x||x.ended)return;if(x.deadline)rtSaveUsed(RT_LIMIT_MS-Math.max(0,x.deadline-Date.now()),true);x.ended=true;miniCancelReturn(x);if(consultaSofia&&!leaving)freezeSofia();miniCloseAvatar(x);clearInterval(x.tick);clearTimeout(x.timeout);clearTimeout(x.connectTimeout);if(x.scrollFrame!=null){cancelAnimationFrame(x.scrollFrame);x.scrollFrame=null;const answers=$('answers');answers.scrollTop=answers.scrollHeight;}
  rtHeldPointer=null;rtHeldKey=null;rtWindowMouse=false;clearTimeout(rtMouseFocusTimer);rtMouseFocusTimer=null;if(x.q){x.q.held=false;miniStopCapture(x,x.q);x.q.chunks=[];}
  rtStopMeter(x);
  // La sesión remota termina; liberar la captura física antes de reanudar el video.
@@ -1020,7 +1032,7 @@ async function miniConnect(x){
   if(!health?.configured||(!mc&&!health.courseContextReady)||health.classroomMotor!=='mini'||health.classroomModel!=='gpt-realtime-2.1-mini')throw Error('El servidor Mini todavía no está disponible. Recarga el aula.');
   const token=await rtGetGrant();if(mc)rtGrant=null;if(x.ended)return;
   const ws=x.ws=new WebSocket(RT_BASE.replace(/^https:/,'wss:')+(awsAula?'/api/mini/mis-cursos':'/api/mini/socket'));
-  ws.onopen=()=>{if(x.ended){ws.close();return;}ws.send(JSON.stringify({type:'auth',grant:token,topic:awsAula?awsVoiceTopic:temaId,avatar:health.avatar===true&&health.avatarMode==='LITE'}));};
+  ws.onopen=()=>{if(x.ended){ws.close();return;}ws.send(JSON.stringify({type:'auth',grant:token,topic:awsAula?awsVoiceTopic:temaId,avatar:health.avatar===true&&health.avatarMode==='LITE',consulta:consultaSofia}));};
   ws.onerror=()=>{if(!x.ended)rtFinish(x,'No se pudo conectar con el instructor.');};
   ws.onclose=()=>{if(!x.ended)rtFinish(x,'La conexión del instructor terminó.');};
   ws.onmessage=event=>{
@@ -1040,7 +1052,9 @@ async function miniConnect(x){
     }else if(m.type==='avatar_media'){void miniAvatarConnect(x,m);}
     else if(m.type==='avatar_stage'){if(typeof m.stage==='string'&&/^[a-z0-9-]{1,70}$/.test(m.stage)){x.avatarStage=m.stage;rtDiag(x);}}
     else if(m.type==='avatar_turn'){x.turn='answer';micStatus('La instructora está respondiendo…');update();}
-    else if(m.type==='avatar_voice_only'){x.avatarFallback=true;miniCloseAvatar(x);rtDiag(x);update();}
+    else if(m.type==='avatar_idle'&&consultaSofia){freezeSofia();miniCloseAvatar(x);x.avatarStage='idle-stop';rtDiag(x);status('Sofía en espera. Mantén presionado el micrófono para continuar.');update();}
+    else if(m.type==='avatar_reconnecting'&&consultaSofia){x.avatarFallback=false;x.avatarStage='reconnecting';rtDiag(x);status('Reconectando la imagen de Sofía…');update();}
+    else if(m.type==='avatar_voice_only'){if(consultaSofia)freezeSofia();x.avatarFallback=true;miniCloseAvatar(x);rtDiag(x);update();}
     else if(m.type==='audio')miniAudio(x,m.audio);
     else if(m.type==='transcript')miniTranscript(x,m);
     else if(m.type==='official_sources'&&Array.isArray(m.sources)){
