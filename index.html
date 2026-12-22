@@ -18,8 +18,6 @@
 .portal-choice h2{margin:0 0 8px}.portal-choice>.muted{margin-bottom:22px}
 .entry-grid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .entry-button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:9px;min-height:190px;width:100%;padding:19px 22px;text-align:left;border-radius:16px;border:1px solid #c9d3d8;background:#fff;color:#26343a;box-shadow:0 4px 14px #00000008;transition:background .15s,border-color .15s}
-.entry-button:last-child{grid-column:1/-1;min-height:122px;display:grid;grid-template-columns:70px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:16px;row-gap:4px;align-items:center}
-.entry-button:last-child .entry-art{grid-row:1/4;align-self:center}
 .entry-button:not(:disabled):hover{background:#f0f5f7;border-color:#7c9aa8}
 .entry-button strong{font-size:20px;line-height:1.25;font-weight:750}
 .entry-button small{font-size:13px;font-weight:500;color:#55646c;line-height:1.45}
@@ -27,7 +25,6 @@
 .entry-art svg{width:54px;height:54px;display:block}
 .entry-button.primary-entry{border-left:5px solid #984a32}
 .entry-state{margin-top:auto;font-size:11px;line-height:1.3;font-weight:700;color:#2a674f}
-.entry-button:last-child .entry-state{margin-top:0}
 .entry-button:disabled{cursor:not-allowed;opacity:1;box-shadow:none;background:#eef1f2;color:#526068;border-color:#dce2e5}
 .entry-button:disabled small,.entry-button:disabled .entry-state{color:#647279}
 .entry-button:disabled .entry-art{background:#e1e6e9;color:#74838b}
@@ -35,8 +32,8 @@
 .link-back{font:inherit;background:transparent;color:#415969;border:0;padding:6px 0;min-height:32px;font-size:13px;cursor:pointer}
 .link-back:hover{text-decoration:underline}
 #accessForm .wide{margin-top:18px}
-@media(max-width:540px){.portal-choice{margin:12px auto}.entry-grid{gap:10px}.entry-button{min-height:180px;padding:15px 12px;gap:7px}.entry-art{width:60px;height:60px;border-radius:15px}.entry-art svg{width:46px;height:46px}.entry-button strong{font-size:18px}.entry-button small{font-size:12px}.entry-button:last-child{grid-template-columns:60px minmax(0,1fr);min-height:108px;column-gap:12px}}
-@media(max-width:340px){.entry-grid{grid-template-columns:1fr}.entry-button{min-height:140px}.entry-button:last-child{grid-column:auto}}
+@media(max-width:540px){.portal-choice{margin:12px auto}.entry-grid{gap:10px}.entry-button{min-height:180px;padding:15px 12px;gap:7px}.entry-art{width:60px;height:60px;border-radius:15px}.entry-art svg{width:46px;height:46px}.entry-button strong{font-size:18px}.entry-button small{font-size:12px}}
+@media(max-width:340px){.entry-grid{grid-template-columns:1fr}.entry-button{min-height:140px}}
 
 /* Cabecera con logotipo horizontal ECO · Coca-Cola · La Costa. */
 header.eco-brand{background:#000;padding:12px 18px;text-align:center;border:0}
@@ -53,11 +50,11 @@ header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:au
   <h2 id="welcome">Selecciona tu espacio de aprendizaje</h2>
   <p class="muted">Elige el programa al que deseas ingresar.</p>
   <div class="entry-grid">
-    <button id="openInduction" class="entry-button primary-entry" type="button">
-      <span class="entry-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M34 13h16v39H34M36 18l-9-4v38l9-3V18z"/><path d="M10 31h14m-5-5 5 5-5 5M42 31h2"/><circle cx="13" cy="17" r="4"/><path d="M6 29v-2a7 7 0 0 1 14 0"/></svg></span>
-      <strong>Inducción</strong>
-      <small>Integración y formación inicial en la empresa.</small>
-      <span class="entry-state">Disponible · Ingresar</span>
+    <button id="openUniversidadEco" class="entry-button primary-entry" type="button">
+      <span class="entry-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="9" y="13" width="46" height="32" rx="4"/><path d="M23 53h18M32 45v8M17 21h13v16H17zM35 23h12M35 29h12M35 35h8"/><path d="m20 28 3 3 4-6"/></svg></span>
+      <strong>Universidad ECO</strong>
+      <small>Inducción y cursos asignados, en un solo lugar.</small>
+      <span class="entry-state">Entrar</span>
     </button>
     <button id="openMentori" class="entry-button primary-entry" type="button">
       <span class="entry-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="19" cy="17" r="7"/><circle cx="44" cy="20" r="6"/><path d="M6 42v-7a13 13 0 0 1 26 0v7M34 43v-6a10 10 0 0 1 20 0v6M17 42l13 8 14-8M30 50v-9"/><path d="M30 12h10m-4-4 4 4-4 4"/></svg></span>
@@ -65,22 +62,17 @@ header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:au
       <small>Acompañamiento y formación en el puesto.</small>
       <span class="entry-state">Disponible · Ingresar</span>
     </button>
-    <button class="entry-button" type="button" disabled aria-disabled="true">
-      <span class="entry-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="11" y="10" width="42" height="32" rx="4"/><path d="M20 20h24M20 27h17"/><circle cx="39" cy="38" r="9" fill="currentColor" fill-opacity=".12"/><path d="m35 38 3 3 6-6M34 46l-2 10 7-4 7 4-2-10"/></svg></span>
-      <strong>Certificación</strong>
-      <small>Acreditación de conocimientos y competencias.</small>
-      <span class="entry-state">Próximamente</span>
-    </button>
-    <button id="openMisCursos" class="entry-button primary-entry" type="button">
-      <span class="entry-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="9" y="13" width="46" height="32" rx="4"/><path d="M23 53h18M32 45v8M17 21h13v16H17zM35 23h12M35 29h12M35 35h8"/><path d="m20 28 3 3 4-6"/></svg></span>
-      <strong>Mis Cursos</strong>
-      <span class="entry-state">Entrar</span>
-    </button>
     <button id="openOtrosCursos" class="entry-button primary-entry" type="button">
       <span class="entry-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="9" y="9" width="20" height="20" rx="3"/><rect x="35" y="9" width="20" height="20" rx="3"/><rect x="9" y="35" width="20" height="20" rx="3"/><rect x="35" y="35" width="20" height="20" rx="3"/><path d="M15 19h8m22-4v8m-4-4h8M15 43h8m-8 5h8m18-3 3 3 6-6"/></svg></span>
       <strong>Otros Cursos</strong>
       <small>Explora la formación complementaria.</small>
       <span class="entry-state">Entrar</span>
+    </button>
+    <button class="entry-button" type="button" disabled aria-disabled="true">
+      <span class="entry-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="11" y="10" width="42" height="32" rx="4"/><path d="M20 20h24M20 27h17"/><circle cx="39" cy="38" r="9" fill="currentColor" fill-opacity=".12"/><path d="m35 38 3 3 6-6M34 46l-2 10 7-4 7 4-2-10"/></svg></span>
+      <strong>Certificación</strong>
+      <small>Acreditación de conocimientos y competencias.</small>
+      <span class="entry-state">Próximamente</span>
     </button>
   </div>
 </section>
@@ -98,15 +90,14 @@ header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:au
 <script>
 "use strict";
 const entry=document.getElementById('entry'),access=document.getElementById('access');
-document.getElementById('openInduction').addEventListener('click',()=>location.assign('https://mis-cursos-aws.amplify.app/alumno/acceso?vista=induccion'));
-document.getElementById('openMisCursos').addEventListener('click',()=>location.assign('https://mis-cursos-aws.amplify.app/alumno/acceso'));
+document.getElementById('openUniversidadEco').addEventListener('click',()=>location.assign('https://mis-cursos-aws.amplify.app/alumno/acceso'));
 document.getElementById('openOtrosCursos').addEventListener('click',()=>location.assign('https://mis-cursos-aws.amplify.app/alumno/acceso?vista=disponibles'));
 document.getElementById('openMentori').addEventListener('click',()=>{
  location.assign("./mentori.html");
 });
 document.getElementById('backToSelection').addEventListener('click',()=>{
  access.hidden=true;entry.hidden=false;document.getElementById('error').textContent='';
- document.getElementById('openInduction').focus();
+ document.getElementById('openUniversidadEco').focus();
 });
 document.getElementById('accessForm').addEventListener('submit',async e=>{
  e.preventDefault();const box=document.getElementById('error');
