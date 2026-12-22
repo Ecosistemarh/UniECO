@@ -62,18 +62,6 @@ header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:au
       <small>Acompañamiento y formación en el puesto.</small>
       <span class="entry-state">Disponible · Ingresar</span>
     </button>
-    <button id="openOtrosCursos" class="entry-button primary-entry" type="button">
-      <span class="entry-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="9" y="9" width="20" height="20" rx="3"/><rect x="35" y="9" width="20" height="20" rx="3"/><rect x="9" y="35" width="20" height="20" rx="3"/><rect x="35" y="35" width="20" height="20" rx="3"/><path d="M15 19h8m22-4v8m-4-4h8M15 43h8m-8 5h8m18-3 3 3 6-6"/></svg></span>
-      <strong>Otros Cursos</strong>
-      <small>Explora la formación complementaria.</small>
-      <span class="entry-state">Entrar</span>
-    </button>
-    <button class="entry-button" type="button" disabled aria-disabled="true">
-      <span class="entry-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="11" y="10" width="42" height="32" rx="4"/><path d="M20 20h24M20 27h17"/><circle cx="39" cy="38" r="9" fill="currentColor" fill-opacity=".12"/><path d="m35 38 3 3 6-6M34 46l-2 10 7-4 7 4-2-10"/></svg></span>
-      <strong>Certificación</strong>
-      <small>Acreditación de conocimientos y competencias.</small>
-      <span class="entry-state">Próximamente</span>
-    </button>
   </div>
 </section>
 <section class="card login" id="access" hidden aria-labelledby="accessTitle">
@@ -91,7 +79,6 @@ header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:au
 "use strict";
 const entry=document.getElementById('entry'),access=document.getElementById('access');
 document.getElementById('openUniversidadEco').addEventListener('click',()=>location.assign('https://mis-cursos-aws.amplify.app/alumno/acceso'));
-document.getElementById('openOtrosCursos').addEventListener('click',()=>location.assign('https://mis-cursos-aws.amplify.app/alumno/acceso?vista=disponibles'));
 document.getElementById('openMentori').addEventListener('click',()=>{
  location.assign("./mentori.html");
 });
