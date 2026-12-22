@@ -1004,6 +1004,11 @@ async function miniConnect(x){
     else if(m.type==='avatar_voice_only'){x.avatarFallback=true;miniCloseAvatar(x);rtDiag(x);update();}
     else if(m.type==='audio')miniAudio(x,m.audio);
     else if(m.type==='transcript')miniTranscript(x,m);
+    else if(m.type==='official_sources'&&Array.isArray(m.sources)){
+     const row=document.createElement('p'),label=document.createElement('strong');label.textContent='Fuentes oficiales: ';row.append(label);
+     let count=0;for(const source of m.sources.slice(0,5)){try{const u=new URL(source.url),h=u.hostname.toLowerCase().replace(/^www\./,'');if(u.protocol!=='https:'||u.username||u.password||u.port||!['coca-cola.com','coca-colaentuhogar.com','embotelladoradecolima.com'].includes(h)||h==='coca-cola.com'&&!/^\/mx(?:\/|$)/.test(u.pathname))continue;if(count++)row.append(document.createTextNode(' · '));const link=document.createElement('a');link.href=u.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=String(source.titulo||h).slice(0,140);row.append(link);}catch(_){}}
+     if(count){$('answers').append(row);$('answers').scrollTop=$('answers').scrollHeight;}
+    }
     else if(m.type==='done'){x.responses++;x.cost=Number(m.cost)||0;x.modelDone=true;x.doneStatus=m.status;rtDiag(x);miniPlaybackDone(x);}
     else if(m.type==='short'||m.type==='cancelled'){miniReady(x,m.type==='short'?'Pregunta demasiado breve. Mantén presionado para hablar.':'Pregunta cancelada.');miniScheduleReturn(x);}
     else if(m.type==='notice')iaStatus(m.message||'No se pudo transcribir.');
