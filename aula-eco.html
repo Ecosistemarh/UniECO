@@ -42,6 +42,7 @@ html{overflow-y:scroll;scrollbar-gutter:stable}
 .voice-overlay strong{font-size:clamp(17px,3vw,25px);line-height:1.2}.voice-overlay small{font-size:14px;color:#fff}.voice-wave{display:flex;align-items:center;justify-content:center;gap:6px;height:54px;width:140px}.voice-wave i{width:5px;height:48px;border-radius:4px;background:#fff;transform:scaleY(.12);transition:transform 70ms linear}.voice-overlay[data-state="starting"] .voice-wave{opacity:.4}
 /* Burbuja de consulta: capa propia encima de YouTube y del indicador de voz. */
 #miniAvatarBubble{position:absolute;right:clamp(7px,1.4%,14px);bottom:clamp(7px,2.4%,14px);width:clamp(70px,24%,160px);aspect-ratio:1;box-sizing:border-box;border:2px solid rgba(255,255,255,.94);border-radius:50%;overflow:hidden;isolation:isolate;background:#22282d;box-shadow:0 3px 14px rgba(0,0,0,.42);z-index:6;pointer-events:none;clip-path:circle(50% at 50% 50%)}
+html.unieco-aws #miniAvatarBubble:not([data-full="true"]){width:clamp(90px,34%,240px)}
 #miniAvatarBubble[hidden]{display:none!important}
 #miniAvatarBubble[data-full="true"]{inset:0;width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0;clip-path:none;box-shadow:none;z-index:3}
 .media-side .video #miniAvatarBubble[data-full="true"] #miniAvatarVideo{object-fit:contain;object-position:center;border-radius:0}
@@ -155,6 +156,7 @@ html.unieco-lesson-mode .media-side>.voice-feedback{order:5;min-height:40px;disp
 <script type="module">
 const temaId=new URLSearchParams(location.search).get('tema');
 const awsAula=new URLSearchParams(location.search).get('aws')==='1';
+if(awsAula)document.documentElement.classList.add('unieco-aws');
 const awsPortal='https://mis-cursos-aws.amplify.app';
 let awsVoiceTopic='',awsVolver='';
 const mc=/^MC-[a-f0-9-]{36}$/i.test(temaId||'');
