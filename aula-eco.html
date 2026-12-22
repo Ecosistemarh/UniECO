@@ -254,7 +254,7 @@ function mcAvance(p){
 }
 if(!mc&&!UNE.session()){location.replace("./index.html");throw Error("Ingresa con tu nómina");}
 // Comenzar el despertar de Render en paralelo a las consultas del aula, sin iniciar conversación.
-const RT_BASE='https://eco-realtime.onrender.com',RT_MAX=300;
+const RT_BASE='https://eco-realtime.onrender.com',RT_MAX=300,RT_TURN_SECONDS=awsAula?120:30;
 let rtHealthTask=null,rtWarmState='preparing';
 // Reintentos de arranque (18-12-2026): máximo 5 intentos y 150 s; no mantiene el servidor despierto indefinidamente.
 const RT_WARM_DELAYS=[0,5000,12000,20000,30000],RT_WARM_LIMIT=150000;
@@ -779,7 +779,7 @@ function miniGetGraph(stream){
   const x=rt,q=x?.q;if(document.hidden||!x||x.ended||x.stream!==g.stream||!q?.held||q.released||q.cancelled)return;
   const track=g.stream.getAudioTracks().find(t=>t.enabled&&!t.muted&&t.readyState==='live');if(!track)return;
   const bytes=miniPCM(e.inputBuffer.getChannelData(0),e.inputBuffer.sampleRate,q);
-  if(q.bytes+bytes.length>30*48000){rtRelease();return;}
+  if(q.bytes+bytes.length>RT_TURN_SECONDS*48000){miniReachTurnLimit(x,q);return;}
   if(!q.capturing){q.capturing=true;micStatus('Escuchando… Suelta para enviar.');update();}
   q.bytes+=bytes.length;q.chunks.push(miniB64(bytes));miniFlush(x);
  };
@@ -795,11 +795,16 @@ function miniWarmGraph(){
  }catch(_){}
 }
 function miniStopCapture(x,q){
- clearTimeout(q.limit);q.limit=null;q.capturing=false;rtStopMeter(x);
+ clearTimeout(q.limit);clearTimeout(q.warning);q.limit=null;q.warning=null;q.capturing=false;rtStopMeter(x);
  // Detener físicamente el micrófono antes de enviar el turno al instructor.
  const stream=x.stream;x.stream=null;
  if(rt===x){const shared=preparedMic;releasePreparedMic();if(stream&&stream!==shared)stream.getTracks().forEach(t=>t.stop());}
  else if(stream&&stream!==preparedMic)stream.getTracks().forEach(t=>t.stop());
+}
+function miniReachTurnLimit(x,q){
+ if(rt!==x||x.ended||x.q!==q||!q.held)return;
+ iaStatus('Se alcanzó el límite de '+RT_TURN_SECONDS+' segundos. Envié lo que alcancé a escuchar; podrás continuar en la siguiente pregunta.');
+ rtRelease();rtHeldPointer=null;rtHeldKey=null;
 }
 function miniAttachCapture(x,q){
  if(rt!==x||x.ended||x.q!==q||!q.held)return;
@@ -807,7 +812,8 @@ function miniAttachCapture(x,q){
  miniGetGraph(x.stream);
  // El micrófono se adquiere para esta pulsación y se libera al soltar.
  if(!x.meter)rtStartMeter(x);
- q.limit=setTimeout(()=>{if(rt===x&&x.q===q&&q.held){rtRelease();rtHeldPointer=null;rtHeldKey=null;}},30000);
+ q.warning=setTimeout(()=>{if(rt===x&&x.q===q&&q.held)iaStatus('Quedan 10 segundos para concluir tu pregunta.');},(RT_TURN_SECONDS-10)*1000);
+ q.limit=setTimeout(()=>miniReachTurnLimit(x,q),RT_TURN_SECONDS*1000);
 }
 async function miniBeginCapture(x,q){
  try{
