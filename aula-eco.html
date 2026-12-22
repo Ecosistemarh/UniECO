@@ -152,21 +152,21 @@ html.unieco-consulta .media-side{width:100%;border:0;padding:0}
 html.unieco-consulta .media-side>.video.lesson-frame{width:100%;height:clamp(260px,70svh,960px);min-height:0;max-height:none;aspect-ratio:auto;background:#151a1f}
 html.unieco-consulta .lesson-loading{gap:10px;font-size:clamp(15px,2.5vw,22px)}
 html.unieco-consulta #miniAvatarBubble[data-full="true"] #miniAvatarVideo{object-fit:contain;object-position:center}
-/* El proveedor ya entrega un primer plano más cerrado que el retrato. Reducimos
-   la capa animada al 72% (medido con ambas capturas) y conservamos el fondo fijo. */
-@media (orientation:landscape){
- html.unieco-consulta .media-side .video #miniAvatarBubble[data-full="true"]{background:transparent!important}
+/* Sofía: un único lienzo para la imagen animada y el último fotograma.
+   Safari ya no puede mostrar el video nativo a escala distinta del retrato. */
+html.unieco-consulta #miniAvatarBubble[data-full="true"]{background:transparent!important}
+html.unieco-consulta #miniAvatarBubble[data-full="true"][data-canvas="true"] #miniAvatarVideo{opacity:.001!important}
+html.unieco-consulta #sofiaStill{opacity:0;transition:opacity 160ms ease-out}
+html.unieco-consulta #sofiaStill[data-visible="true"]{opacity:1}
+@media(orientation:landscape){
  html.unieco-consulta .media-side .video #miniAvatarBubble[data-full="true"] #miniAvatarVideo,
  html.unieco-consulta .media-side .video #sofiaStill{
   position:absolute!important;inset:0 auto auto 50%!important;width:72%!important;height:auto!important;
-  max-width:none!important;max-height:none!important;transform:translateX(-50%);
+  max-width:none!important;max-height:none!important;transform:translateX(-50%)!important;
   object-fit:contain!important;object-position:50% 0%!important;border-radius:0;
-  -webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(to bottom,#000 0%,#000 90%,transparent);
-  -webkit-mask-composite:source-in;
-  mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(to bottom,#000 0%,#000 90%,transparent);
-  mask-composite:intersect;
  }
 }
+@media(prefers-reduced-motion:reduce){html.unieco-consulta #sofiaStill{transition:none}}
 html.unieco-consulta #lessonVolumeControls,html.unieco-consulta #lessonPlayer,html.unieco-consulta #lessonFinish{display:none!important}
 html.unieco-consulta #lessonProgress{display:none}
 html.unieco-consulta #lessonControls{min-height:24px;height:24px;text-align:center}
@@ -307,7 +307,7 @@ try{
  if(mc){
   const d=await mcApi('open');
   if(awsAula&&d.consulta===true){
-   consultaSofia=true;document.documentElement.classList.add('unieco-consulta');
+   consultaSofia=true;document.documentElement.classList.add('unieco-consulta');document.documentElement.dataset.sofiaRevision='canvas-221237';
    const poster=document.getElementById('sofiaPoster');poster.src='./sofia-consulta-poster.webp';poster.hidden=false;
    tema={titulo:d.titulo,videoUrl:'',hasMaterial:d.hasMaterial===true};
    mcGuardado=true;mcDrive=false;
@@ -708,13 +708,13 @@ function rtRender(){
  overlay.hidden=!x;overlay.dataset.realtime=String(!!x);$('rtClock').hidden=!x;
  const hasTrack=!!x?.avatarVideoTrack&&!x?.avatarFallback&&!x?.ended;
  const visible=hasTrack&&(!consultaSofia||x.avatarMediaReady);
- const bubble=$('miniAvatarBubble');bubble.dataset.full=String(!!x&&lessonEnded);
+ const bubble=$('miniAvatarBubble');bubble.dataset.full=String(!!x&&(consultaSofia||lessonEnded));
  // The remote video must decode even while transparent. Keep the prior frame behind
  // it until both audio/video tracks are ready, then fade the new picture in.
  bubble.hidden=!hasTrack;bubble.dataset.visible=String(visible);
  if(consultaSofia&&x){
-  if(visible&&!x.avatarShown){x.avatarShown=true;clearTimeout(x.avatarFadeTimer);x.avatarFadeTimer=setTimeout(()=>{if(rt===x&&x.avatarShown&&x.avatarMediaReady&&!x.avatarFallback)$('sofiaStill').hidden=true;},180);}
-  else if(!visible&&x.avatarShown){x.avatarShown=false;clearTimeout(x.avatarFadeTimer);}
+  if(visible&&!x.avatarShown){x.avatarShown=true;startSofiaCanvas(x);}
+  else if(!visible&&x.avatarShown){x.avatarShown=false;stopSofiaCanvas(x);}
  }
  overlay.dataset.avatar=String(visible);
  if(x){
@@ -904,14 +904,51 @@ function miniPrepareAvatarElements(){
 }
 function miniLoadLK(){if(!miniLKPromise)miniLKPromise=import('https://esm.sh/livekit-client@2.26.1?bundle').catch(e=>{miniLKPromise=null;throw e;});return miniLKPromise;}
 function miniAvatarSignal(x,type,reason){if(rt===x&&!x.ended&&x.ws?.readyState===WebSocket.OPEN)x.ws.send(JSON.stringify({type,...(reason?{reason}:{})}));}
+function drawSofiaFrame(){
+ const v=$('miniAvatarVideo'),c=$('sofiaStill'),b=$('miniAvatarBubble');
+ if(v.readyState<2||!v.videoWidth||!v.videoHeight)return false;
+ const w=v.videoWidth,h=v.videoHeight,ctx=c.getContext('2d');
+ if(!ctx)return false;
+ try{
+  if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
+  ctx.globalCompositeOperation='copy';ctx.drawImage(v,0,0,w,h);
+  // Real alpha blending in the pixels, not a Safari mask on a hardware video layer.
+  if(matchMedia('(orientation:landscape)').matches){
+   ctx.globalCompositeOperation='destination-in';
+   const gx=ctx.createLinearGradient(0,0,w,0);gx.addColorStop(0,'transparent');gx.addColorStop(.06,'black');gx.addColorStop(.94,'black');gx.addColorStop(1,'transparent');ctx.fillStyle=gx;ctx.fillRect(0,0,w,h);
+   const gy=ctx.createLinearGradient(0,0,0,h);gy.addColorStop(0,'black');gy.addColorStop(.9,'black');gy.addColorStop(1,'transparent');ctx.fillStyle=gy;ctx.fillRect(0,0,w,h);
+  }
+  ctx.globalCompositeOperation='source-over';
+  c.hidden=false;c.dataset.visible='true';b.dataset.canvas='true';return true;
+ }catch(_){ctx.globalCompositeOperation='source-over';return false;}
+}
+function stopSofiaCanvas(x){
+ if(!x)return;
+ x.sofiaCanvasRunning=false;
+ if(x.sofiaFrame!=null){const v=$('miniAvatarVideo');try{if(x.sofiaFrameNative)v.cancelVideoFrameCallback(x.sofiaFrame);else cancelAnimationFrame(x.sofiaFrame);}catch(_){}x.sofiaFrame=null;}
+}
+function startSofiaCanvas(x){
+ if(!consultaSofia||x.sofiaCanvasRunning)return;
+ x.sofiaCanvasRunning=true;
+ const v=$('miniAvatarVideo'),b=$('miniAvatarBubble');
+ let failures=0;
+ const tick=()=>{
+  x.sofiaFrame=null;
+  if(!x.sofiaCanvasRunning||rt!==x||x.ended||!x.avatarMediaReady||x.avatarFallback)return;
+  if(drawSofiaFrame())failures=0;
+  else if(++failures>=12){stopSofiaCanvas(x);b.dataset.canvas='false';$('sofiaStill').hidden=true;return;}
+  schedule();
+ };
+ const schedule=()=>{x.sofiaFrameNative=typeof v.requestVideoFrameCallback==='function';x.sofiaFrame=x.sofiaFrameNative?v.requestVideoFrameCallback(tick):requestAnimationFrame(tick);};
+ tick();
+}
 function freezeSofia(){
  if(!consultaSofia)return;
- const v=$('miniAvatarVideo'),c=$('sofiaStill');
- if(v.readyState<2||!v.videoWidth||!v.videoHeight)return;
- try{c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.hidden=false;}catch(_){}
+ // Preserve the exact last rendered image. No new crop or layer switch at idle.
+ if($('sofiaStill').hidden)drawSofiaFrame();
 }
 function miniCloseAvatar(x){
- if(!x)return;x.avatarMediaReady=false;x.avatarShown=false;clearTimeout(x.avatarFadeTimer);x.avatarFadeTimer=null;$('miniAvatarBubble').dataset.visible='false';$('miniAvatarBubble').hidden=true;clearTimeout(x.avatarTimer);x.avatarTimer=null;
+ if(!x)return;stopSofiaCanvas(x);x.avatarMediaReady=false;x.avatarShown=false;$('miniAvatarBubble').dataset.canvas='false';$('miniAvatarBubble').dataset.visible='false';$('miniAvatarBubble').hidden=true;clearTimeout(x.avatarTimer);x.avatarTimer=null;
  const r=x.avatarRoom;x.avatarRoom=null;
  // Las pistas son remotas y las administra LiveKit; se libera srcObject sin detenerlas manualmente.
  x.avatarVideoTrack=null;x.avatarAudioTrack=null;
