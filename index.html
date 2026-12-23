@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#415969">
 <title>Inicio · Universidad ECO</title>
 <link rel="stylesheet" href="./estilos.css?v=021">
-<script src="./aula-config.js"></script><script src="./eco-bridge.js"></script>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
@@ -16,7 +15,7 @@
 <style>
 .portal-choice{max-width:760px;margin:26px auto}
 .portal-choice h2{margin:0 0 8px}.portal-choice>.muted{margin-bottom:22px}
-.entry-grid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.entry-grid{display:grid;gap:14px;grid-template-columns:1fr}
 .entry-button{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:9px;min-height:190px;width:100%;padding:19px 22px;text-align:left;border-radius:16px;border:1px solid #c9d3d8;background:#fff;color:#26343a;box-shadow:0 4px 14px #00000008;transition:background .15s,border-color .15s}
 .entry-button:not(:disabled):hover{background:#f0f5f7;border-color:#7c9aa8}
 .entry-button strong{font-size:20px;line-height:1.25;font-weight:750}
@@ -47,55 +46,23 @@ header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:au
 <div class="top"><small>PLATAFORMA DE FORMACIÓN</small><h1>Universidad ECO</h1></div>
 <main>
 <section class="portal-choice" id="entry" aria-labelledby="welcome">
-  <h2 id="welcome">Selecciona tu espacio de aprendizaje</h2>
-  <p class="muted">Elige el programa al que deseas ingresar.</p>
+  <h2 id="welcome">Bienvenido a Universidad ECO</h2>
   <div class="entry-grid">
     <button id="openUniversidadEco" class="entry-button primary-entry" type="button">
       <span class="entry-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="9" y="13" width="46" height="32" rx="4"/><path d="M23 53h18M32 45v8M17 21h13v16H17zM35 23h12M35 29h12M35 35h8"/><path d="m20 28 3 3 4-6"/></svg></span>
       <strong>Universidad ECO</strong>
-      <small>Inducción y cursos asignados, en un solo lugar.</small>
+      <small>Inducción, Mentoring y todos tus cursos, en un solo lugar.</small>
       <span class="entry-state">Entrar</span>
-    </button>
-    <button id="openMentori" class="entry-button primary-entry" type="button">
-      <span class="entry-art" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="19" cy="17" r="7"/><circle cx="44" cy="20" r="6"/><path d="M6 42v-7a13 13 0 0 1 26 0v7M34 43v-6a10 10 0 0 1 20 0v6M17 42l13 8 14-8M30 50v-9"/><path d="M30 12h10m-4-4 4 4-4 4"/></svg></span>
-      <strong>Mentoring</strong>
-      <small>Acompañamiento y formación en el puesto.</small>
-      <span class="entry-state">Disponible · Ingresar</span>
     </button>
   </div>
 </section>
-<section class="card login" id="access" hidden aria-labelledby="accessTitle">
-  <button id="backToSelection" type="button" class="link-back">← Volver a programas</button>
-  <h2 id="accessTitle">Ingresa a tu curso</h2>
-  <p class="login-guide">Escribe tu número de nómina. Solo podrás ingresar a los cursos en los que te haya inscrito Recursos Humanos. El sistema comprobará tu inscripción y convocatoria activa antes de permitir el acceso.</p>
-  <form id="accessForm">
-    <label for="nomina">Número de nómina</label>
-    <input id="nomina" inputmode="text" maxlength="25" autocomplete="off" required placeholder="Ej. 12345">
-    <button class="wide" type="submit">Ingresar</button>
-    <p id="error" class="error" role="alert" aria-live="polite"></p>
-  </form>
-</section>
 <script>
 "use strict";
-const entry=document.getElementById('entry'),access=document.getElementById('access');
-document.getElementById('openUniversidadEco').addEventListener('click',()=>location.assign('https://mis-cursos-aws.amplify.app/alumno/acceso'));
-document.getElementById('openMentori').addEventListener('click',()=>{
- location.assign("./mentori.html");
-});
-document.getElementById('backToSelection').addEventListener('click',()=>{
- access.hidden=true;entry.hidden=false;document.getElementById('error').textContent='';
- document.getElementById('openUniversidadEco').focus();
-});
-document.getElementById('accessForm').addEventListener('submit',async e=>{
- e.preventDefault();const box=document.getElementById('error');
- const user=document.getElementById('nomina').value.trim();
- if(!/^[A-Za-z0-9][A-Za-z0-9-]{0,24}$/.test(user)){box.textContent='Ingresa una nómina válida.';return;}
- const btn=e.target.querySelector('[type="submit"]');btn.disabled=true;box.textContent='Validando inscripción con Recursos Humanos…';
- try{
-  await UNE.login(user);
-  location.assign('./induccion.html');
- }catch(err){box.textContent=err.message||'No se pudo validar la inscripción.';btn.disabled=false;}
-});
+const university='https://mis-cursos-aws.amplify.app/alumno/acceso';
+document.getElementById('openUniversidadEco').addEventListener('click',()=>location.assign(university));
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){
+ window.addEventListener('load',()=>location.replace(university),{once:true});
+}
 </script>
 </main>
 </body>
