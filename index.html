@@ -41,6 +41,8 @@ header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:au
 
 
 /* Presentación de entrada: activa solo al abrir el portal. */
+html.unieco-launching header.eco-brand,html.unieco-launching .top,html.unieco-launching main{visibility:hidden}
+html.unieco-launching .unieco-intro{animation:none;opacity:1}
 .unieco-intro[hidden]{display:none!important}
 .unieco-intro{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#fff;pointer-events:none;animation:unieco-intro-out 1500ms ease both}
 .unieco-intro-art{display:flex;flex-direction:column;align-items:center;gap:22px;animation:unieco-logo-in 1150ms cubic-bezier(.22,.75,.25,1) both}
@@ -64,12 +66,15 @@ header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:au
 (function(){
  const intro=document.getElementById('uniecoIntro');
  const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const installing=!standalone&&new URLSearchParams(location.search).get('instalar')==='1';
+ if(installing)return;
  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const nav=performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
  const destination='https://mis-cursos-aws.amplify.app/alumno/acceso';
- const finish=()=>{intro.hidden=true;if(standalone)location.replace(destination)};
+ const finish=()=>location.replace(destination);
+ document.documentElement.classList.add('unieco-launching');
  if(reduce||nav?.type==='back_forward'){
-   if(standalone)window.addEventListener('load',finish,{once:true});
+   finish();
    return;
  }
  intro.hidden=false;
