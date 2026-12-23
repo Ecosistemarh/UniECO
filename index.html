@@ -39,9 +39,43 @@ header.eco-brand{background:#000;padding:12px 18px;text-align:center;border:0}
 header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:auto;margin:0 auto;object-fit:contain}
 @media(max-width:520px){header.eco-brand{padding:10px 12px}header.eco-brand img{width:min(100%,520px)}}
 
+
+/* Presentación de entrada: activa solo al abrir el portal. */
+.unieco-intro[hidden]{display:none!important}
+.unieco-intro{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#fff;pointer-events:none;animation:unieco-intro-out 1500ms ease both}
+.unieco-intro-art{display:flex;flex-direction:column;align-items:center;gap:22px;animation:unieco-logo-in 1150ms cubic-bezier(.22,.75,.25,1) both}
+.unieco-intro-art img{display:block;width:clamp(150px,48vw,260px);height:auto;max-height:55vh;object-fit:contain}
+.unieco-intro-line{width:72px;height:3px;border-radius:3px;background:#e41e2b;transform-origin:center;animation:unieco-line-in 1000ms ease both}
+@keyframes unieco-logo-in{0%{opacity:0;transform:scale(.84) translateY(12px)}60%,100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes unieco-line-in{0%,20%{opacity:0;transform:scaleX(0)}90%,100%{opacity:1;transform:scaleX(1)}}
+@keyframes unieco-intro-out{0%,78%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.unieco-intro{display:none!important}}
+
 </style>
 </head>
 <body>
+<div id="uniecoIntro" class="unieco-intro" hidden aria-hidden="true">
+  <div class="unieco-intro-art">
+    <img src="./icons/icon-512.png" alt="" width="512" height="512" fetchpriority="high">
+    <span class="unieco-intro-line"></span>
+  </div>
+</div>
+<script>
+(function(){
+ const intro=document.getElementById('uniecoIntro');
+ const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const nav=performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+ const destination='https://mis-cursos-aws.amplify.app/alumno/acceso';
+ const finish=()=>{intro.hidden=true;if(standalone)location.replace(destination)};
+ if(reduce||nav?.type==='back_forward'){
+   if(standalone)window.addEventListener('load',finish,{once:true});
+   return;
+ }
+ intro.hidden=false;
+ setTimeout(finish,1500);
+})();
+</script>
 <header class="eco-brand"><img src="./Instructor_Virtual_ECO_logo_transparente.webp" alt="Embotelladora de Colima, Coca-Cola y Cervecería de la Costa" width="780" height="120" decoding="async"></header>
 <div class="top"><small>PLATAFORMA DE FORMACIÓN</small><h1>Universidad ECO</h1></div>
 <main>
@@ -60,9 +94,6 @@ header.eco-brand img{display:block;width:min(95%,680px);max-width:100%;height:au
 "use strict";
 const university='https://mis-cursos-aws.amplify.app/alumno/acceso';
 document.getElementById('openUniversidadEco').addEventListener('click',()=>location.assign(university));
-if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true){
- window.addEventListener('load',()=>location.replace(university),{once:true});
-}
 </script>
 </main>
 </body>
