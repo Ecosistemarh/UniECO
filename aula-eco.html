@@ -1148,13 +1148,27 @@ async function miniAvatarConnect(x,m){
  }catch(_){miniAvatarFailed(x,'room');}
 }
 
+const SOFIA_CLOCK='sofia-turn-v1';
+function applySofiaClock(x,m){
+ if(rt!==x||x.ended||!x.byTurn||m.clock!==SOFIA_CLOCK)return;
+ if(!Number.isSafeInteger(m.seq)||m.seq<=x.clockSeq)return;
+ if(!Number.isInteger(m.remainingMs)||m.remainingMs<0||m.remainingMs>RT_LIMIT_MS||typeof m.running!=='boolean'||!Number.isSafeInteger(m.turnId))throw Error('Saldo de consulta inválido.');
+ x.clockSeq=m.seq;x.clockTurn=m.turnId;
+ // Solo los mensajes confirmados fijan el saldo. El intervalo dibuja la estimación entre mensajes.
+ rtSaveUsed(RT_LIMIT_MS-m.remainingMs,true);
+ x.deadline=m.running?Date.now()+Math.min(m.remainingMs,RT_LIMIT_MS-rtUsedMs):0;
+ rtBudgetRender(x);
+}
 function miniPlaybackDone(x){
+ if(rt===x&&!x.ended&&x.byTurn&&x.pcmTail&&!x.sources.size){
+  const turnId=x.pcmTail;x.pcmTail=0;miniSend(x,{type:'played',turnId});
+ }
  if(rt!==x||x.ended||!x.modelDone||x.sources.size)return;
  x.modelDone=false;x.nextAt=0;miniReady(x,x.doneStatus==='completed'?'Mantén presionado para preguntar de nuevo.':'La respuesta no concluyó correctamente. Puedes preguntar de nuevo.');
  miniScheduleReturn(x);
 }
 function rtDiag(x,extra=''){
- if(x.deadline&&!x.ended)rtSaveUsed(RT_LIMIT_MS-Math.max(0,x.deadline-Date.now()));
+ if(!x.byTurn&&x.deadline&&!x.ended)rtSaveUsed(RT_LIMIT_MS-Math.max(0,x.deadline-Date.now()));
  const remaining=rtBudgetRender(x);
  setTextIfChanged($('clockNote'),'Realtime Mini · '+(RT_MAX-remaining)+' s · '+x.responses+' respuestas · USD $'+(x.cost||0).toFixed(4)+' (tokens reportados, sin transcripción adicional)'+' · Avatar: '+(x.avatarStage||'pendiente')+(x.avatarFallback?' (solo voz)':'')+(x.avatarDetail?' · '+x.avatarDetail:'')+(extra?' · '+extra:''));
 }
@@ -1179,7 +1193,10 @@ function rtGetGrant(){
 
 
 function rtFinish(x,message,resume=true,leaving=false){
- if(!x||x.ended)return;if(x.deadline)rtSaveUsed(RT_LIMIT_MS-Math.max(0,x.deadline-Date.now()),true);x.ended=true;miniCancelReturn(x);if(consultaSofia&&!leaving)freezeSofia();miniCloseAvatar(x);clearInterval(x.tick);clearTimeout(x.timeout);clearTimeout(x.connectTimeout);if(x.scrollFrame!=null){cancelAnimationFrame(x.scrollFrame);x.scrollFrame=null;const answers=$('answers');answers.scrollTop=answers.scrollHeight;}
+ if(!x||x.ended)return;if(x.deadline){
+  // Antes de desconectar, guardar el avance local. Solo 'expired' puede agotar definitivamente el saldo por turnos.
+  rtSaveUsed(Math.min(RT_LIMIT_MS-(x.byTurn?1:0),RT_LIMIT_MS-Math.max(0,x.deadline-Date.now())),true);
+ }x.ended=true;miniCancelReturn(x);if(consultaSofia&&!leaving)freezeSofia();miniCloseAvatar(x);clearInterval(x.tick);clearTimeout(x.timeout);clearTimeout(x.connectTimeout);if(x.scrollFrame!=null){cancelAnimationFrame(x.scrollFrame);x.scrollFrame=null;const answers=$('answers');answers.scrollTop=answers.scrollHeight;}
  rtHeldPointer=null;rtHeldKey=null;rtWindowMouse=false;clearTimeout(rtMouseFocusTimer);rtMouseFocusTimer=null;if(x.q){x.q.held=false;miniStopCapture(x,x.q);x.q.chunks=[];}
  rtStopMeter(x);
  // La sesión remota termina; liberar la captura física antes de reanudar el video.
@@ -1215,7 +1232,7 @@ async function miniConnect(x){
   if(!health?.configured||(!mc&&!health.courseContextReady)||health.classroomMotor!=='mini'||health.classroomModel!=='gpt-realtime-2.1-mini')throw Error('El servidor Mini todavía no está disponible. Recarga el aula.');
   const token=await rtGetGrant();if(mc)rtGrant=null;if(x.ended)return;
   const ws=x.ws=new WebSocket(RT_BASE.replace(/^https:/,'wss:')+(awsAula?'/api/mini/mis-cursos':'/api/mini/socket'));
-  ws.onopen=()=>{if(x.ended){ws.close();return;}ws.send(JSON.stringify({type:'auth',grant:token,topic:awsAula?awsVoiceTopic:temaId,avatar:health.avatar===true&&health.avatarMode==='LITE',consulta:consultaSofia}));};
+  ws.onopen=()=>{if(x.ended){ws.close();return;}ws.send(JSON.stringify({type:'auth',grant:token,topic:awsAula?awsVoiceTopic:temaId,avatar:health.avatar===true&&health.avatarMode==='LITE',consulta:consultaSofia,...(awsAula&&consultaSofia?{clock:SOFIA_CLOCK,usedMs:Math.ceil(rtUsedMs)}:{})}));};
   ws.onerror=()=>{if(!x.ended)rtFinish(x,'No se pudo conectar con el instructor.');};
   ws.onclose=()=>{if(!x.ended)rtFinish(x,'La conexión del instructor terminó.');};
   ws.onmessage=event=>{
@@ -1225,6 +1242,16 @@ async function miniConnect(x){
     if(m.type==='ready'){
      if(x.ready)return;
      if(m.model!=='gpt-realtime-2.1-mini'||m.maxSeconds!==RT_MAX)throw Error('Motor de conversación incorrecto.');
+     x.byTurn=awsAula&&consultaSofia&&m.clock===SOFIA_CLOCK&&m.running===false&&m.seq===0&&m.turnId===0;
+     if(x.byTurn){
+      x.clockSeq=-1;x.ready=true;clearTimeout(x.connectTimeout);
+      applySofiaClock(x,m);
+      if(rtRemaining(x)<=0){rtFinish(x,'Se agotaron los 5 minutos de consulta de esta clase.');return;}
+      x.tick=setInterval(()=>{if(rt===x&&!x.ended)rtDiag(x);},1000);
+      miniFlush(x);if(!x.q)miniReady(x);else update();
+      return;
+     }
+     if(awsAula&&consultaSofia)iaStatus('Servidor anterior. El reloj corre también durante la espera.');
      const serverRemaining=Number.isFinite(m.remainingMs)?Math.max(0,Math.min(RT_LIMIT_MS,m.remainingMs)):RT_LIMIT_MS;
      const remainingMs=Math.min(rtRemaining(x),serverRemaining);rtSaveUsed(RT_LIMIT_MS-remainingMs,true);
      if(remainingMs<=0){rtFinish(x,'Se agotaron los 5 minutos de consulta de esta clase.');return;}
@@ -1232,7 +1259,11 @@ async function miniConnect(x){
      x.timeout=setTimeout(()=>{rtSaveUsed(RT_LIMIT_MS);rtFinish(x,'Se agotaron los 5 minutos de consulta de esta clase.');},remainingMs);
      x.tick=setInterval(()=>{if(rt===x){rtDiag(x);if(rtRemaining(x)<=0)rtFinish(x,'Se agotaron los 5 minutos de consulta de esta clase.');}},1000);
      miniFlush(x);if(!x.q)miniReady(x);else update();
-    }else if(m.type==='avatar_media'){void miniAvatarConnect(x,m);}
+    }else if(m.type==='clock'&&x.byTurn){applySofiaClock(x,m);}
+    else if(m.type==='pcm_tail'&&x.byTurn&&m.turnId===x.clockTurn&&m.turnId>0&&m.turnId!==x.lastTail){
+     x.lastTail=m.turnId;x.pcmTail=m.turnId;miniPlaybackDone(x);
+    }
+    else if(m.type==='avatar_media'){void miniAvatarConnect(x,m);}
     else if(m.type==='avatar_stage'){if(typeof m.stage==='string'&&/^[a-z0-9-]{1,70}$/.test(m.stage)){x.avatarStage=m.stage;rtDiag(x);}}
     else if(m.type==='avatar_turn'){x.turn='answer';if(consultaSofia){classAudioMode('playback');const a=$('miniAvatarAudio');if(a.srcObject&&a.paused)void a.play().catch(()=>{if(rt===x&&!x.ended)micStatus('No se pudo activar el sonido. Revisa la salida de audio.');});}micStatus('La instructora está respondiendo…');update();}
     else if(m.type==='avatar_idle'&&consultaSofia){freezeSofia();miniCloseAvatar(x);x.avatarStage='idle-stop';rtDiag(x);status('Sofía en espera. Mantén presionado el micrófono para continuar.');update();}
