@@ -149,30 +149,25 @@ html.unieco-consulta{background:#edf1f4}
 html.unieco-consulta main{max-width:none;padding:8px clamp(10px,2vw,24px) 14px}
 html.unieco-consulta .workspace{display:flex;flex-direction:column;gap:12px}
 html.unieco-consulta .media-side{width:100%;border:0;padding:0}
-html.unieco-consulta .media-side>.video.lesson-frame{width:100%;height:clamp(260px,70svh,960px);min-height:0;max-height:none;aspect-ratio:auto;background:#151a1f}
+html.unieco-consulta .media-side>.video.lesson-frame{width:100%;min-height:0;max-height:none;aspect-ratio:auto;background:#151a1f}
 html.unieco-consulta .lesson-loading{gap:10px;font-size:clamp(15px,2.5vw,22px)}
-html.unieco-consulta #miniAvatarBubble[data-full="true"] #miniAvatarVideo{object-fit:contain;object-position:center}
+/* Mismo encuadre de borde a borde para el retrato, el video y el último fotograma. */
+html.unieco-consulta #sofiaPoster,
+html.unieco-consulta #sofiaStill,
+html.unieco-consulta .media-side .video #miniAvatarBubble[data-full="true"] #miniAvatarVideo{
+ width:100%;height:100%;object-fit:cover;object-position:50% 0%;
+}
 /* Sofía: un único lienzo para la imagen animada y el último fotograma.
    Safari ya no puede mostrar el video nativo a escala distinta del retrato. */
 html.unieco-consulta #miniAvatarBubble[data-full="true"]{background:transparent!important}
 html.unieco-consulta #miniAvatarBubble[data-full="true"][data-canvas="true"] #miniAvatarVideo{opacity:.001!important}
 html.unieco-consulta #sofiaStill{opacity:0;transition:opacity 160ms ease-out}
 html.unieco-consulta #sofiaStill[data-visible="true"]{opacity:1}
-@media(orientation:landscape){
- html.unieco-consulta .media-side .video #miniAvatarBubble[data-full="true"] #miniAvatarVideo,
- html.unieco-consulta .media-side .video #sofiaStill{
-  position:absolute!important;inset:0 auto auto 50%!important;width:72%!important;height:auto!important;
-  max-width:none!important;max-height:none!important;transform:translateX(-50%)!important;
-  object-fit:contain!important;object-position:50% 0%!important;border-radius:0;
- }
-}
 @media(prefers-reduced-motion:reduce){html.unieco-consulta #sofiaStill{transition:none}}
 html.unieco-consulta #lessonVolumeControls,html.unieco-consulta #lessonPlayer,html.unieco-consulta #lessonFinish{display:none!important}
 html.unieco-consulta #lessonProgress{display:none}
 html.unieco-consulta #lessonControls{min-height:24px;height:24px;text-align:center}
-html.unieco-consulta #lessonCallSlot{height:76px}
 html.unieco-consulta .chat-side .history{height:clamp(130px,22svh,250px);min-height:130px;max-height:none;flex:none}
-html.unieco-consulta #voiceOverlay[data-realtime="true"]{max-width:95%}
 html.unieco-consulta #miniAvatarBubble[data-full="true"]{opacity:0;transition:opacity 160ms ease-out}
 html.unieco-consulta #miniAvatarBubble[data-full="true"][data-visible="true"]{opacity:1}
 @media(prefers-reduced-motion:reduce){html.unieco-consulta #miniAvatarBubble[data-full="true"]{transition:none}}
@@ -180,8 +175,6 @@ html.unieco-consulta #miniAvatarBubble[data-full="true"][data-visible="true"]{op
 html.unieco-consulta #lessonLoading{background:transparent;justify-content:flex-end;padding:16px;gap:6px}
 html.unieco-consulta #lessonLoading .lesson-loading-message{background:rgba(24,30,34,.78);border-radius:9px;padding:8px 14px}
 
-@media(orientation:landscape){html.unieco-consulta #sofiaPoster{object-fit:cover;object-position:50% 0%}}
-@media(max-width:720px){html.unieco-consulta .media-side>.video.lesson-frame{height:clamp(245px,61svh,720px)}}
 
 /* Cerrar aula en la misma barra superior, sin fila adicional. */
 .aula-close-slot{flex:0 0 auto}
@@ -190,6 +183,66 @@ html.unieco-consulta #lessonLoading .lesson-loading-message{background:rgba(24,3
 #linkTemas:focus-visible{outline:3px solid #3a79c4;outline-offset:2px;border-radius:4px}
 #aulaResources:empty{display:none}
 @media(max-width:720px){main>header .header-tools{flex-direction:column;align-items:flex-end;gap:0;max-width:38%}#linkTemas{font-size:13px;padding:0 3px}}
+/* Solo consulta. Primero se reserva el espacio del reloj, el micrófono y la salida. */
+html.unieco-consulta{
+ --sofia-vh:100vh;--sofia-top:100px;
+ --sofia-bottom:env(safe-area-inset-bottom,0px);
+ --sofia-space:calc(var(--sofia-vh) - var(--sofia-top) - var(--sofia-bottom) - 10px);
+ --sofia-controls:calc(24px + 79px + 44px + 18px);
+}
+@supports(height:100dvh){html.unieco-consulta{--sofia-vh:100dvh}}
+html.unieco-consulta main{
+ padding-top:max(8px,env(safe-area-inset-top,0px));
+ padding-inline-start:max(clamp(10px,2vw,24px),env(safe-area-inset-left,0px));
+ padding-inline-end:max(clamp(10px,2vw,24px),env(safe-area-inset-right,0px));
+ padding-bottom:max(14px,var(--sofia-bottom));
+}
+html.unieco-consulta .media-side>.video.lesson-frame{
+ --sofia-frame-h:clamp(1px,calc(var(--sofia-space) - var(--sofia-controls)),min(var(--sofia-width,90vw),960px));
+ /* Si queda muy poca altura, estrechar el marco antes de perder la barbilla. */
+ height:var(--sofia-frame-h);max-width:calc(2.45 * var(--sofia-frame-h));margin-inline:auto;
+}
+html.unieco-consulta #lessonReturn{min-height:44px;padding-block:6px}
+html.unieco-consulta #lessonCallSlot{height:79px;position:relative;isolation:isolate;border-radius:10px;background:#28343e}
+html.unieco-consulta #lessonCallSlot .call-controls{width:100%;grid-template-columns:1fr}
+html.unieco-consulta #lessonCallSlot .call-center{grid-column:1;gap:2px;z-index:1;pointer-events:none}
+html.unieco-consulta #lessonCallSlot #mic{border:2px solid white;pointer-events:auto}
+html.unieco-consulta #lessonCallSlot #micHint{font-size:12px;font-weight:700;color:white}
+html.unieco-consulta #lessonCallSlot #voiceWave{
+ position:absolute;inset:7px 10px auto;width:auto;height:44px;gap:0;justify-content:space-between;
+ pointer-events:none;visibility:hidden;
+}
+html.unieco-consulta #lessonCallSlot[data-capture="listening"] #voiceWave{visibility:visible}
+html.unieco-consulta #lessonCallSlot #voiceWave i{height:44px;width:4px}
+html.unieco-consulta #voiceOverlay{display:none}
+html.unieco-consulta #lessonLoading{padding:6px;font-size:12px}
+html.unieco-consulta #lessonLoading .lesson-loading-message{padding:4px 8px}
+html.unieco-consulta #lessonLoading .lesson-loading-spinner{display:none}
+html.unieco-consulta #lessonLoading[data-rest="true"]{display:none}
+html.unieco-consulta main>header .brand-heading{gap:4px;min-width:0}
+html.unieco-consulta main>header .tag{overflow-wrap:anywhere}
+@media(max-width:380px){
+ html.unieco-consulta main>header .brand-heading h1{font-size:17px}
+ html.unieco-consulta main>header .brand-logo{max-width:51vw}
+}
+/* En horizontal con poca altura las dos columnas conservan el orden de los controles. */
+html.unieco-consulta[data-sofia-wide] .media-side{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,1fr);
+ grid-template-rows:24px 79px minmax(44px,1fr) auto auto;align-items:start;
+}
+html.unieco-consulta[data-sofia-wide] .media-side>.video.lesson-frame{
+ grid-area:1/1/4/2;--sofia-frame-h:clamp(1px,var(--sofia-space),min(380px,44vw));
+}
+html.unieco-consulta[data-sofia-wide] #lessonControls{grid-area:1/2}
+html.unieco-consulta[data-sofia-wide] #lessonCallSlot{grid-area:2/2}
+html.unieco-consulta[data-sofia-wide] #lessonReturn{grid-area:3/2}
+html.unieco-consulta[data-sofia-wide] .media-side>.statusgroup{grid-area:4/1/5/3}
+html.unieco-consulta[data-sofia-wide] .media-side>.voice-feedback{grid-area:5/1/6/3}
+html.unieco-consulta[data-sofia-wide] main>header .brand-heading{flex-direction:row;align-items:center;flex-wrap:nowrap}
+html.unieco-consulta[data-sofia-wide] main>header .brand-logo{width:24vw}
+html.unieco-consulta[data-sofia-wide] main>header .brand-heading h1{font-size:17px}
+html.unieco-consulta[data-sofia-wide] main>header .header-tools{flex-direction:row;gap:4px}
+html.unieco-consulta[data-sofia-wide] #lessonLoading{display:none}
 </style></head><body><main><header><div class="brand-heading"><img class="brand-logo" src="Instructor_Virtual_ECO_logo_transparente.webp" width="220" height="34" alt="Embotelladora de Colima · Coca-Cola · Cervecería de la Costa"><h1>Universidad ECO</h1></div><div class="header-tools"><div class="tag">Bienvenida a ECO</div><button id="settings" class="secondary" type="button" aria-label="Diagnóstico y configuración" title="Diagnóstico y configuración" aria-expanded="false" aria-controls="tools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 2-.7 2.4-2 .9-2.3-1L2.3 9l1.7 1.8v2.4L2.3 15 5 19.7l2.3-1 2 .9.7 2.4h4l.7-2.4 2-.9 2.3 1 2.7-4.7-1.7-1.8v-2.4L21.7 9 19 4.3l-2.3 1-2-.9L14 2z"/></svg></button><div class="aula-close-slot"><a href="./induccion.html" id="linkTemas" aria-label="Cerrar aula">Cerrar</a></div></div></header>
 <div id="aulaResources"></div><style>#settings,#tools{display:none!important}</style><section class="panel"><div class="workspace">
 <div class="media-side"><div class="video lesson-frame" id="mediaFrame"><div id="lessonPlayer" hidden></div><img id="sofiaPoster" hidden alt="Sofía, instructora virtual de Universidad ECO"><div id="lessonLoading" class="lesson-loading" role="status" aria-live="polite"><span class="lesson-loading-spinner" aria-hidden="true"></span><span class="lesson-loading-message">Preparando video de Inducción ECO…</span></div><section id="lessonFinish" class="lesson-finish" aria-labelledby="finishTitle" hidden><div class="finish-content"><svg class="finish-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg><h2 id="finishTitle">¡Has finalizado la clase!</h2><p>¿Qué deseas hacer ahora?</p><div class="finish-options"><button id="lessonTalk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 11a7 7 0 0 1-7 7H8l-5 3 1-6a7 7 0 0 1 6-11h4a7 7 0 0 1 7 7Z"/><path d="M8 10h8m-8 4h5"/></svg>Dialogar con tu instructor<small>Resuelve tus dudas.</small></button><button id="lessonEvaluate" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 13l3 3 5-6"/></svg>Realizar evaluación<small>Pon a prueba tus conocimientos.</small></button></div><button id="lessonReplay" class="finish-replay" type="button">↻ Volver a ver la clase</button></div></section><canvas id="sofiaStill" hidden aria-label="Sofía en espera"></canvas><div id="miniAvatarBubble" hidden><video id="miniAvatarVideo" playsinline autoplay muted aria-label="Instructora virtual ECO"></video></div><audio id="miniAvatarAudio" autoplay playsinline hidden></audio><div id="voiceOverlay" class="voice-overlay" data-state="starting" hidden><div class="voice-wave" id="voiceWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong id="voiceOverlayTitle" role="status" aria-live="polite">Preparando micrófono…</strong><small id="voiceOverlayHint">Mantén presionado</small><span id="rtClock" role="timer" aria-live="off" hidden>05:00</span></div></div>
@@ -310,6 +363,33 @@ function classAudioMode(type){
 }
 classAudioMode('playback');
 
+function setupSofiaLayout(){
+ const root=document.documentElement,side=document.querySelector('.media-side'),vv=window.visualViewport;
+ const slot=document.getElementById('lessonCallSlot'),wave=document.getElementById('voiceWave');
+ while(wave.children.length<36)wave.append(document.createElement('i'));
+ slot.prepend(wave);
+ const fit=()=>{
+  const h=vv?.height||window.innerHeight||root.clientHeight;
+  const w=vv?.width||window.innerWidth||root.clientWidth;
+  root.toggleAttribute('data-sofia-wide',w>=480&&w>h&&h<570);
+  const box=side.getBoundingClientRect();
+  const set=(name,value)=>root.style.setProperty('--sofia-'+name,value+'px');
+  set('vh',Math.floor(h));set('width',Math.floor(box.width));
+  set('top',Math.ceil(box.top+window.scrollY));
+  const height=id=>document.getElementById(id).offsetHeight;
+  set('controls',height('lessonControls')+slot.offsetHeight+Math.max(44,height('lessonReturn'))+3*parseFloat(getComputedStyle(side).rowGap));
+ };
+ let frame=0;
+ const queue=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;fit();});};
+ for(const type of ['resize','orientationchange','pageshow'])window.addEventListener(type,queue,{passive:true});
+ vv?.addEventListener('resize',queue,{passive:true});
+ vv?.addEventListener('scroll',queue,{passive:true});
+ if(window.ResizeObserver){
+  const observer=new ResizeObserver(queue);
+  for(const el of [document.querySelector('main>header'),document.getElementById('aulaResources'),slot,document.getElementById('lessonReturn')])observer.observe(el);
+ }
+ fit();
+}
 let tema,progresoInicial={};
 try{
  if(mc){
@@ -320,6 +400,7 @@ try{
    tema={titulo:d.titulo,videoUrl:'',hasMaterial:d.hasMaterial===true};
    mcGuardado=true;mcDrive=false;
    document.querySelector('.brand-heading h1').textContent='Consulta con Sofía';
+   setupSofiaLayout();
   }else{
   mcDrive=d.fuente.tipo==='drive';
   if(!(mcDrive?/^[\w-]{10,}$/:/^[\w-]{11}$/).test(d.fuente.id))throw Error('Video inválido.');
@@ -427,6 +508,7 @@ function showLessonView(){
  const frame=$('mediaFrame'),pending=$('lessonLoading');
  if(consultaSofia){
   frame.classList.remove('lesson-view');$('lessonPlayer').hidden=true;$('lessonFinish').hidden=true;$('lessonVolumeControls').hidden=true;
+  pending.dataset.rest=String(!rt||!!rt.q?.held);
   pending.hidden=(!!rt?.avatarMediaReady&&!rt?.avatarFallback)||!$('sofiaStill').hidden;
   setTextIfChanged(pending.querySelector('.lesson-loading-message'),rt?(rt.avatarFallback?'Sofía · Consulta por voz':'Conectando con Sofía…'):'Sofía · Mantén presionado el micrófono para conversar');
   pending.querySelector('.lesson-loading-spinner').hidden=!rt||rt.avatarFallback===true;
@@ -703,12 +785,17 @@ $('settings').onclick=()=>{const tools=$('tools');tools.open=!tools.open;if(tool
 $('tools').addEventListener('toggle',()=>$('settings').setAttribute('aria-expanded',String($('tools').open)));
 
 function rtRender(){
- const x=rt,q=x?.q,overlay=$('voiceOverlay'),listening=!!(q&&q.held&&q.capturing);
+ const x=rt,q=x?.q,overlay=$('voiceOverlay'),listening=!!(q&&q.held&&q.capturing&&(!consultaSofia||(!q.released&&!q.cancelled&&gestureAudioContext?.state==='running'&&x.stream?.getAudioTracks().some(t=>t.enabled&&!t.muted&&t.readyState==='live'))));
  const processing=!!q&&!q.held,remaining=rtBudgetRender(x);
  $('mic').disabled=!!(!remaining||aiBusy||reading||!navigator.mediaDevices?.getUserMedia||!window.WebSocket||(!x&&(micPermission==='checking'||rtWarmState==='preparing'))||processing);
  $('mic').dataset.state=listening?'listening':processing?'processing':q&&q.held?'starting':'idle';
  $('mic').setAttribute('aria-pressed',String(!!q?.held));
  $('micHint').textContent=listening?'Suelta para enviar':q?.held?'Preparando micrófono…':processing?(x.turn==='answer'?'Respondiendo…':'Procesando…'):!remaining?'Tiempo de consulta agotado':!x&&rtWarmState==='preparing'?'Preparando instructor…':!x&&rtWarmState==='unavailable'?'Reintentar instructor':'Mantén presionado';
+ if(consultaSofia){
+  $('lessonCallSlot').dataset.capture=$('mic').dataset.state;
+  if(listening)$('micHint').textContent='Habla ahora · Suelta para enviar';
+  else if(q?.held)$('micHint').textContent='Preparando micrófono…';
+ }
  $('mic').setAttribute('aria-label',listening?'Suelta para enviar tu pregunta':!x&&rtWarmState==='preparing'?'Preparando instructor':!x&&rtWarmState==='unavailable'?'Reintentar conexión con el instructor':'Mantén presionado para hablar');
  $('mic').title=$('mic').getAttribute('aria-label');
  $('micPermissionRetry').hidden=!!x||micPermission!=='unavailable'||!navigator.mediaDevices?.getUserMedia;
@@ -743,6 +830,7 @@ function rtStartMeter(x){
    const tick=()=>{
      if(rt!==x||x.ended||!x.meter)return;
      const usable=!!x.q?.held&&!x.q.released&&!x.q.cancelled&&ctx.state==='running'&&x.stream.getAudioTracks().some(t=>t.enabled&&!t.muted&&t.readyState==='live');
+     if(consultaSofia&&x.q?.held&&x.q.capturing&&usable!==($('mic').dataset.state==='listening'))rtRender();
      if(usable){analyser.getFloatTimeDomainData(samples);bars.forEach((bar,i)=>{let sum=0;const from=Math.floor(i*samples.length/bars.length),to=Math.floor((i+1)*samples.length/bars.length);for(let j=from;j<to;j++)sum+=samples[j]*samples[j];const level=Math.sqrt(sum/Math.max(1,to-from));bar.style.transform='scaleY('+Math.min(1,.12+Math.sqrt(level)*2.8)+')';});}
      else bars.forEach(bar=>{bar.style.transform='scaleY(.12)';});
      x.meter.frame=requestAnimationFrame(tick);
